@@ -1,7 +1,10 @@
 /**
- * Service Worker — Cache-first strategy
- * Caches app shell and CDN assets on install.
- * After first visit, app works fully offline.
+ * Service Worker — js/main.js가 '/sw.js?nf=1'로 등록한다 (?nf=1 표식의 의미는 js/app.js 참고).
+ * Caches app shell and CDN assets on install. After first visit, app works fully offline.
+ *
+ * 같은 출처 파일: network-first (오프라인일 때만 캐시).
+ *   예전 cache-first는 배포 직후 새 app.js(?v=해시)와 옛 캐시 모듈을 섞어 앱이 멈추게 했다.
+ * CDN 파일: cache-first (버전 고정 URL).
  */
 
 const CACHE_NAME = 'attendance-app-v14';
@@ -15,6 +18,7 @@ const SHELL_ASSETS = [
   '/css/components.css',
   '/css/responsive.css',
   '/js/app.js',
+  '/js/main.js',
   '/js/router.js',
   '/js/state/store.js',
   '/js/db/database.js',
@@ -114,13 +118,37 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: cache-first for app assets, network-first for nothing
+// Fetch: network-first for same-origin, cache-first for CDN
 self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
 
   // Skip chrome-extension and non-http requests
   if (!event.request.url.startsWith('http')) return;
+
+  if (new URL(event.request.url).origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request).then(response => {
+        if (response.ok) {
+          const url = new URL(event.request.url);
+          // 쿼리(?v=해시)를 뺀 경로로 저장해 오프라인 때 찾을 수 있게 한다
+          if (SHELL_ASSETS.includes(url.pathname)) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(url.pathname, clone));
+          }
+        }
+        return response;
+      }).catch(async () => {
+        const cached = await caches.match(event.request, { ignoreSearch: true });
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return (await caches.match('/index.html')) ?? new Response('', { status: 503 });
+        }
+        return new Response('', { status: 503 });
+      })
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then(cached => {

@@ -1,232 +1,91 @@
 /**
- * Application bootstrap
- * Registers routes, initializes components, loads premium status.
+ * 엔트리 — 본체(js/main.js)를 불러오기 전에 오래된 서비스워커 캐시를 정리한다.
+ *
+ * 문제: 예전 sw.js는 cache-first였다. index.html은 app.js를 ?v=<해시>로 불러 항상 새 파일을 받지만,
+ * app.js가 import하는 모듈(./services/premium.js 등)은 쿼리 없이 요청돼 옛 캐시에서 나왔다.
+ * 그래서 앱 업데이트 후 첫 실행에서 새 app.js + 옛 모듈이 섞여
+ * "PremiumService.onChange is not a function"으로 멈췄고(로딩 무한), 그사이 새 sw.js가 설치돼
+ * 다시 실행하면 정상이었다.
+ *
+ * 이 파일은 다른 앱 모듈을 정적으로 import하지 않는다 — 옛 서비스워커 아래에서도 이 파일만은 새로 받아지므로
+ * 여기서 정리한 뒤 본체를 동적으로 불러온다.
+ *   - 옛 cache-first 서비스워커(주소에 SW_MARK 없음)가 있으면 해제·캐시 삭제 후, 이 페이지를 그것이
+ *     잡고 있었으면 한 번 새로고침. 새 서비스워커(network-first)는 main.js가 SW_MARK를 붙여 등록한다.
+ *   - 그래도 본체 시작이 실패하면 서비스워커·캐시를 모두 지우고 한 번 새로고침.
  */
 
-import { Router } from './router.js';
-import Modal from './components/modal.js';
-import Toast from './components/toast.js';
-import { Sidebar } from './components/sidebar.js';
-import { BottomNav } from './components/bottom-nav.js';
-import { PremiumService } from './services/premium.js';
-import { AdsService } from './services/ads.js';
-import { AuthService } from './services/auth.js';
-import { localHasData, migrateLocalToCloud } from './db/database.js';
-import { initLocale, getLocale, t } from './utils/i18n.js';
+const RETRY_KEY = 'attendance_boot_retry';
+const CACHE_PREFIX = 'attendance-app-';
+const SW_MARK = 'sw.js?nf=1'; // js/main.js의 register 주소와 맞출 것
 
-// Pages
-import { LoginPage }       from './pages/login.js';
-import { DashboardPage }    from './pages/dashboard.js';
-import { GroupsPage }       from './pages/groups.js';
-import { GroupDetailPage }  from './pages/group-detail.js';
-import { AttendancePage }   from './pages/attendance.js';
-import { CalendarPage }     from './pages/calendar.js';
-import { StatisticsPage }   from './pages/statistics.js';
-import { SettingsPage }     from './pages/settings.js';
-import { PremiumPage }      from './pages/premium.js';
-import { GroupPickerPage }   from './pages/group-picker.js';
-import { CalendarAllPage }  from './pages/calendar-all.js';
-import { ExportPage }       from './pages/export.js';
-
-let _router = null;
-let _appInitialized = false;
-
-function _showAppShell(visible) {
-  const sidebar   = document.querySelector('.sidebar');
-  const bottomNav = document.querySelector('.bottom-nav');
-  if (sidebar)   sidebar.style.display   = visible ? '' : 'none';
-  if (bottomNav) bottomNav.style.display = visible ? '' : 'none';
+async function deleteCaches() {
+  if (!('caches' in window)) return;
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX)).map(k => caches.delete(k)));
 }
 
-async function _showLoginPage() {
-  _showAppShell(false);
-  const container = document.getElementById('app-content');
-  if (!container) return;
-  const page = new LoginPage();
-  container.innerHTML = page.render();
-  await page.mount();
+function _scriptURL(reg) {
+  return (reg.active ?? reg.waiting ?? reg.installing)?.scriptURL ?? '';
 }
 
-async function _initApp() {
-  if (_appInitialized) return;
-  _appInitialized = true;
+/** 옛 서비스워커를 해제. 이 페이지를 옛 것이 잡고 있었으면 true */
+async function removeStaleServiceWorker() {
+  if (!('serviceWorker' in navigator)) return false;
+  const regs = await navigator.serviceWorker.getRegistrations();
+  const stale = regs.filter(r => !_scriptURL(r).includes(SW_MARK));
+  if (!stale.length) return false;
+  await Promise.all(stale.map(r => r.unregister()));
+  await deleteCaches();
+  const ctrl = navigator.serviceWorker.controller?.scriptURL ?? '';
+  return !!ctrl && !ctrl.includes(SW_MARK);
+}
 
-  try {
-  // 0. Init locale (must be first — all UI strings depend on this)
-  await initLocale();
-  document.documentElement.lang = getLocale();
-
-  // 1. Load premium status
-  const isPremium = await PremiumService.load();
-
-  // 2. Init persistent components
-  Modal.init();
-  Sidebar.init();
-  BottomNav.init();
-
-  // 3. Init ads (after premium check) — 백그라운드 실행, 앱 로딩을 블록하지 않음
-  AdsService.init(isPremium).catch(e => console.warn('[App] AdsService init failed:', e));
-
-  // 4. Register routes (only once)
-  _router = new Router();
-  _router.setContainer(document.getElementById('app-content'));
-
-  _router.register('/', () => new DashboardPage());
-  _router.register('/groups', (p, q) => new GroupsPage(p, q, _router));
-  _router.register('/groups/:id', (p, q) => new GroupDetailPage(p, q));
-  _router.register('/groups/:id/attend', (p, q) => new AttendancePage(p, q));
-  _router.register('/groups/:id/calendar', (p) => new CalendarPage(p));
-  _router.register('/groups/:id/stats', (p) => new StatisticsPage(p));
-  _router.register('/groups/:id/export', (p) => new ExportPage(p));
-  _router.register('/calendar', () => new CalendarAllPage());
-  _router.register('/stats',    () => new GroupPickerPage({ mode: 'stats' }));
-  _router.register('/export',   () => new GroupPickerPage({ mode: 'export' }));
-  _router.register('/settings', () => new SettingsPage());
-  _router.register('/premium', () => new PremiumPage());
-
-  // 5. Show app shell and start router
-  _showAppShell(true);
-  _router.start();
-
-  // locale change → update lang attr + re-render nav + re-render current page
-  window.addEventListener('localechange', (e) => {
-    document.documentElement.lang = e.detail?.locale || getLocale();
-    Sidebar.render();
-    BottomNav.render();
-    _router.refresh();
-  });
-
-  // 6. Android 뒤로가기 버튼 처리
-  _initBackButton();
-
-  // 7. Register service worker (PWA)
+async function purgeServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // SW not supported in this context (file:// etc.)
-    });
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r => r.unregister()));
   }
+  await deleteCaches();
+}
 
-  } catch (e) {
-    console.error('[App] _initApp failed:', e);
-    _appInitialized = false;
-    _router = null;
-    // 초기화 실패 시 로그인 화면 복구
-    await _showLoginPage();
+/** 세션당 한 번만 새로고침. 새로고침했으면 true */
+function reloadOnce() {
+  if (sessionStorage.getItem(RETRY_KEY)) return false;
+  sessionStorage.setItem(RETRY_KEY, '1');
+  location.reload();
+  return true;
+}
+
+function showFatal() {
+  document.getElementById('app-loading')?.remove();
+  const lang = (navigator.language || '').slice(0, 2);
+  const msg = {
+    ko: '앱을 불러오지 못했습니다. 앱을 완전히 종료한 뒤 다시 실행해 주세요.',
+    ja: 'アプリを読み込めませんでした。アプリを完全に終了してから再度起動してください。',
+  }[lang] ?? 'The app failed to load. Please close it completely and open it again.';
+  const el = document.getElementById('app-content');
+  if (el) {
+    el.innerHTML = '<p style="padding:32px 24px;text-align:center;line-height:1.6;"></p>';
+    el.firstChild.textContent = msg;
   }
 }
 
-function _initBackButton() {
-  const cap = window.Capacitor;
-  if (!cap?.isNativePlatform?.()) return;
+async function boot() {
+  const staleControlled = await removeStaleServiceWorker()
+    .catch(e => { console.warn('[Boot] service worker cleanup failed:', e); return false; });
+  // 이번 페이지는 아직 옛 서비스워커가 잡고 있으므로 새로고침해야 새 파일을 받는다
+  if (staleControlled && reloadOnce()) return;
 
-  // 홈에서 뒤로가기 2회 감지용 타임스탬프
-  let _lastBackPress = 0;
-
-  // 최상위 탭 화면 (뒤로가기 → 홈 이동)
-  const TOP_LEVEL = new Set(['/groups', '/calendar', '/stats', '/settings', '/premium']);
-
-  cap.Plugins.App?.addListener('backButton', () => {
-    const path = (window.location.hash || '#/').slice(1).split('?')[0] || '/';
-
-    if (path === '/') {
-      // 홈: 2초 안에 한 번 더 누르면 종료
-      const now = Date.now();
-      if (now - _lastBackPress < 2000) {
-        cap.Plugins.App.exitApp();
-      } else {
-        _lastBackPress = now;
-        Toast.show(t('messages.pressExitAgain'), 'info', 2000);
-      }
-    } else if (TOP_LEVEL.has(path)) {
-      // 최상위 탭: 홈으로 이동
-      _router.navigate('/');
-    } else {
-      // 하위 화면: 이전 화면으로
-      window.history.back();
-    }
-  });
-}
-
-
-async function _offerMigration() {
-  if (!localHasData()) return;
-  const ok = await Modal.confirm({
-    title: t('messages.migrationTitle'),
-    message: t('messages.migrationMsg'),
-    confirmText: t('messages.migrationConfirm'),
-  });
-  if (!ok) return;
   try {
-    await migrateLocalToCloud();
-    Toast.success(t('messages.migrationSuccess'));
+    const { start } = await import('./main.js');
+    await start();
+    sessionStorage.removeItem(RETRY_KEY);
   } catch (e) {
-    Toast.error(t('messages.migrationFailed', { msg: e.message }));
+    console.error('[Boot] start failed:', e);
+    await purgeServiceWorker().catch(() => {});
+    if (reloadOnce()) return;
+    showFatal();
   }
 }
 
-async function init() {
-  // 구독 상태 변경 → 배너 숨김/재표시 (앱 수명 동안 1회 등록)
-  PremiumService.onChange((isPremium) => {
-    AdsService.setPremium(isPremium).catch(e => console.warn('[App] AdsService.setPremium failed:', e));
-  });
-
-  // 포그라운드 복귀 시 구독 상태 재확인 (갱신·해지·환불 반영). Capacitor WebView도 visibilitychange를 발생시킨다.
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || !_appInitialized) return;
-    PremiumService.refresh().catch(e => console.warn('[App] premium refresh failed:', e));
-  });
-
-  // Handle Google redirect result (web only)
-  await AuthService.handleRedirectResult().catch(() => {});
-
-  // Firebase Auth가 응답하지 않을 경우를 대비한 안전망 타임아웃.
-  // onAuthStateChanged 첫 콜백은 persistence 복원 후에 발화하는데,
-  // 오프라인이거나 IndexedDB가 락된 경우 콜백이 오지 않아 무한 로딩이 됨.
-  const _authTimeoutId = setTimeout(async () => {
-    const loadingEl = document.getElementById('app-loading');
-    if (!loadingEl) return; // 이미 처리됨
-    console.warn('[App] Firebase Auth timeout — falling back to login page');
-    loadingEl.remove();
-    await _showLoginPage();
-  }, 10_000);
-
-  // Listen for auth state changes
-  AuthService.onAuthStateChanged(async (user) => {
-    clearTimeout(_authTimeoutId);
-    document.getElementById('app-loading')?.remove();
-    if (user) {
-      AuthService.exitGuestMode();
-      await _offerMigration();
-      if (_appInitialized && _router) {
-        // 게스트 모드에서 로그인한 경우 — 앱 재초기화 없이 구독 상태와 현재 페이지만 갱신
-        await PremiumService.load();
-        await _router.refresh();
-      } else {
-        await _initApp();
-      }
-    } else if (AuthService.isGuestMode()) {
-      await _initApp();
-    } else {
-      await PremiumService.clear();
-      _appInitialized = false;
-      if (_router) { _router.stop(); _router = null; }
-      await _showLoginPage();
-    }
-  });
-
-  // Guest mode entry from login page
-  window.addEventListener('guest-mode-enter', () => {
-    _initApp().catch(e => {
-      console.error('[App] guest init failed:', e);
-      _appInitialized = false;
-      _showLoginPage();
-    });
-  });
-}
-
-// Start when DOM is ready
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
+boot();
