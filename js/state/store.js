@@ -50,11 +50,13 @@ class Store {
  * Application-level store
  * Keys:
  *   isPremium    {boolean}  — whether user has premium
+ *   premiumInfo  {{isPremium:boolean, expiresAt:string|null, productId:string|null, willRenew:boolean}}
  *   currentGroup {object|null} — currently viewed group
  *   currentDate  {string}   — currently selected date (YYYY-MM-DD)
  */
 export const store = new Store({
   isPremium:    false,
+  premiumInfo:  { isPremium: false, expiresAt: null, productId: null, willRenew: false },
   currentGroup: null,
   currentDate:  null,
 });
