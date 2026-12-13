@@ -178,14 +178,15 @@ export class GroupsPage {
     const desc  = document.getElementById('group-desc')?.value?.trim();
     const color = document.getElementById('group-color')?.value || GROUP_COLORS[0];
 
-    if (!name) { Toast.error(t('messages.nameRequired')); return; }
+    // 실패 시 false → 창과 입력 내용 유지 (Modal 참고)
+    if (!name) { Toast.error(t('messages.nameRequired')); return false; }
     try {
       await GroupsDB.create({ name, description: desc, color });
       Toast.success(t('messages.groupCreated'));
       Sidebar.refresh();
       // Re-render page
       window.dispatchEvent(new HashChangeEvent('hashchange'));
-    } catch (e) { Toast.error(t('messages.saveFailed')); }
+    } catch (e) { Toast.error(t('messages.saveFailed')); return false; }
   }
 
   async _submitEdit(id) {
@@ -193,13 +194,13 @@ export class GroupsPage {
     const desc  = document.getElementById('group-desc')?.value?.trim();
     const color = document.getElementById('group-color')?.value;
 
-    if (!name) { Toast.error(t('messages.nameRequired')); return; }
+    if (!name) { Toast.error(t('messages.nameRequired')); return false; }
     try {
       await GroupsDB.update(id, { name, description: desc, color });
       Toast.success(t('messages.groupUpdated'));
       Sidebar.refresh();
       window.dispatchEvent(new HashChangeEvent('hashchange'));
-    } catch (e) { Toast.error(t('messages.saveFailed')); }
+    } catch (e) { Toast.error(t('messages.saveFailed')); return false; }
   }
 
   async _deleteGroup(id) {

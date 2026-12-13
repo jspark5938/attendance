@@ -439,6 +439,44 @@
   color: var(--color-absent);
 }
 
+/* 입력 오류 칸 */
+.form-input.is-invalid,
+.form-select.is-invalid,
+.form-textarea.is-invalid {
+  border-color: var(--color-absent);
+}
+.field-error-msg {
+  margin-top: var(--space-1);
+}
+
+/* 접을 수 있는 "추가 정보" 영역 */
+.form-more {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-1);
+}
+.form-more-summary {
+  cursor: pointer;
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  list-style-position: inside;
+}
+.form-more-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.form-more[open] > .form-more-summary {
+  border-bottom: 1px solid var(--color-border-light);
+}
+.form-more-body {
+  padding: var(--space-3);
+}
+
 /* Color picker row */
 .color-picker-row {
   display: flex;

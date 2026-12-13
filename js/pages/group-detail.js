@@ -13,6 +13,7 @@ import Toast from '../components/toast.js';
 import { escapeHtml } from '../utils/dom.js';
 import { todayStr, formatDateKo, strToDate } from '../utils/date.js';
 import { t, getMessages } from '../utils/i18n.js';
+import { validateStudent, validateContract, parseNameList, NAME_MAX } from '../services/student-input.js';
 
 // DB에 저장되는 한글 요일 순서 (변경 금지 — DB 매칭용)
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -113,7 +114,10 @@ export class GroupDetailPage {
         <div class="empty-state-icon">👤</div>
         <div class="empty-state-title">${t('groupDetail.noMembers')}</div>
         <div class="empty-state-desc">${t('groupDetail.noMembersDesc')}</div>
-        <button class="btn btn-primary" id="add-student-empty-btn" style="margin-top: 8px;">${t('groupDetail.addMemberEmpty')}</button>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top: 8px;">
+          <button class="btn btn-primary" id="add-student-empty-btn">${t('groupDetail.addMemberEmpty')}</button>
+          <button class="btn btn-outline" id="bulk-add-empty-btn">${t('groupDetail.bulkAddLink')}</button>
+        </div>
       </div>
     `;
   }
@@ -213,7 +217,7 @@ export class GroupDetailPage {
     };
     document.getElementById('add-student-btn')?.addEventListener('click', onAddClick);
     document.getElementById('add-student-card-btn')?.addEventListener('click', onAddClick);
-    document.getElementById('add-student-empty-btn')?.addEventListener('click', onAddClick);
+    // 빈 목록의 버튼들은 목록이 다시 그려질 때 교체되므로 아래 위임 핸들러에서 처리
 
     // 검색
     document.getElementById('student-search')?.addEventListener('input', (e) => {
@@ -227,6 +231,9 @@ export class GroupDetailPage {
       const deleteBtn     = e.target.closest('.delete-student-btn');
       const viewBtn       = e.target.closest('.view-student-btn');
       const contractBtn   = e.target.closest('.contract-history-btn');
+
+      if (e.target.closest('#add-student-empty-btn')) { onAddClick(); return; }
+      if (e.target.closest('#bulk-add-empty-btn'))    { this._openBulkAdd(); return; }
 
       if (editBtn)       this._openEditStudent(editBtn.dataset.id);
       if (deleteBtn)     this._deleteStudent(deleteBtn.dataset.id);
@@ -341,8 +348,79 @@ export class GroupDetailPage {
       body: this._studentForm(null, nextNum),
       confirmText: t('common.add'),
       onConfirm: () => this._submitAdd(),
+      secondaryText: t('groupDetail.saveAndAddAnother'),
+      onSecondary: () => this._submitAdd({ addAnother: true }),
     });
     this._bindFormEvents();
+  }
+
+  // ─── 여러 명 한 번에 추가 ───────────────────────────────────────
+
+  _openBulkAdd() {
+    Modal.open({
+      title: t('groupDetail.bulkAddTitle'),
+      body: `
+        <p class="form-hint" style="margin-bottom:var(--space-3); white-space:pre-line;">${t('groupDetail.bulkAddDesc', { n: NAME_MAX })}</p>
+        <div class="form-group" style="margin-bottom:var(--space-2);">
+          <label class="form-label" for="bulk-names">${t('groupDetail.bulkAddLabel')}</label>
+          <textarea id="bulk-names" class="form-textarea" style="min-height:180px;" autofocus
+            placeholder="${escapeHtml(t('groupDetail.bulkAddPH'))}"></textarea>
+        </div>
+        <div id="bulk-preview" class="form-hint" aria-live="polite"></div>
+      `,
+      confirmText: t('common.add'),
+      onConfirm: () => this._submitBulkAdd(),
+    });
+
+    setTimeout(() => {
+      const ta = document.getElementById('bulk-names');
+      if (!ta) return;
+      const update = () => {
+        const el = document.getElementById('bulk-preview');
+        if (el) el.textContent = this._bulkPreviewText(parseNameList(ta.value));
+      };
+      ta.addEventListener('input', update);
+      update();
+    }, 100);
+  }
+
+  _bulkPreviewText({ names, tooLong, duplicates, overLimit }) {
+    const parts = [t('groupDetail.bulkPreview', { n: names.length })];
+    if (duplicates.length) parts.push(t('groupDetail.bulkSkipDup', { n: duplicates.length }));
+    if (tooLong.length)    parts.push(t('groupDetail.bulkSkipLong', { n: tooLong.length, max: NAME_MAX }));
+    if (overLimit)         parts.push(t('groupDetail.bulkSkipOver', { n: overLimit }));
+    return parts.join(' · ');
+  }
+
+  /** 이름마다 학생을 만든다. 중간에 실패하면 남은 이름을 입력창에 남기고 창을 유지 */
+  async _submitBulkAdd() {
+    const ta = document.getElementById('bulk-names');
+    const { names } = parseNameList(ta?.value);
+    if (!names.length) {
+      Toast.error(t('messages.bulkEmpty'));
+      ta?.focus();
+      return false;
+    }
+
+    let nextNum = await StudentsDB.nextNumber(this.groupId);
+    let added = 0;
+    try {
+      for (const name of names) {
+        await StudentsDB.create({ groupId: this.groupId, name, number: nextNum++, registeredAt: todayStr() });
+        added++;
+      }
+    } catch (e) {
+      console.warn('[GroupDetail] bulk add failed:', e);
+      if (ta) ta.value = names.slice(added).join('\n');
+      ta?.dispatchEvent(new Event('input'));
+      Toast.error(t('messages.bulkPartialFailed', { n: added }));
+      if (added) await this._reload().catch(() => {});
+      return false;
+    }
+
+    Toast.success(t('messages.bulkAdded', { n: added }));
+    await this._reload().catch(() => {});
+    return true;
   }
 
   // ─── 구성원 수정 ────────────────────────────────────────────────
@@ -367,24 +445,57 @@ export class GroupDetailPage {
     return `
       <div style="display:flex; flex-direction:column; gap:0;">
 
-        <!-- 기본 정보 -->
-        <div style="font-size:12px; font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-3);">${t('groupDetail.basicInfo')}</div>
+        ${s === null ? `
+        <div style="text-align:right; margin-bottom:var(--space-2);">
+          <button type="button" class="btn btn-ghost btn-sm" id="s-bulk-link">${t('groupDetail.bulkAddLink')} →</button>
+        </div>` : ''}
+
+        <!-- 기본: 이름 · 요일 · 시간 -->
+        <div class="form-group" style="margin-bottom:var(--space-3);">
+          <label class="form-label" for="s-name">${t('groupDetail.colName')} <span style="color:var(--color-absent)">${t('common.required')}</span></label>
+          <input type="text" id="s-name" class="form-input" value="${escapeHtml(s?.name || '')}" placeholder="${t('groupDetail.namePH')}" maxlength="${NAME_MAX}" autocomplete="off" enterkeyhint="done" autofocus>
+        </div>
+
+        <div class="form-group" style="margin-bottom:var(--space-3);">
+          <label class="form-label">${t('groupDetail.attendDaysLabel')} <span class="form-label-optional">${t('common.optional')}</span></label>
+          <div style="display:flex; gap:var(--space-1); flex-wrap:wrap;" id="days-picker">
+            ${DAYS.map(d => {
+              const checked = (s?.attendanceDays || []).includes(d);
+              return `<button type="button" class="day-btn${checked ? ' day-btn-active' : ''}" data-day="${d}" aria-pressed="${checked}"
+                style="width:38px; height:38px; border-radius:var(--radius-full); border:1.5px solid ${checked ? 'var(--color-primary)' : 'var(--color-border)'}; background:${checked ? 'var(--color-primary)' : 'transparent'}; color:${checked ? 'white' : 'var(--color-text-muted)'}; font-size:13px; font-weight:600; cursor:pointer; transition:all var(--transition-fast); font-family:var(--font-family);">${localizeDay(d)}</button>`;
+            }).join('')}
+          </div>
+          <input type="hidden" id="s-days" value="${escapeHtml((s?.attendanceDays || []).join(','))}">
+        </div>
+
+        <div class="form-group" style="margin-bottom:var(--space-3);">
+          <label class="form-label">${t('groupDetail.classTimeLabel')} <span class="form-label-optional">${t('common.optional')}</span></label>
+          <div id="time-inputs-container"></div>
+        </div>
+
+        <!-- 나머지는 접어 둠 (입력 오류가 있으면 자동으로 펼침) -->
+        <details class="form-more" id="s-more">
+          <summary class="form-more-summary">
+            ${t('groupDetail.moreInfo')}
+            <span class="form-more-hint">${s === null ? t('groupDetail.moreInfoHintAdd') : t('groupDetail.moreInfoHint')}</span>
+          </summary>
+          <div class="form-more-body">
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3); margin-bottom:var(--space-3);">
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" for="s-name">${t('groupDetail.colName')} <span style="color:var(--color-absent)">${t('common.required')}</span></label>
-            <input type="text" id="s-name" class="form-input" value="${escapeHtml(s?.name || '')}" placeholder="${t('groupDetail.namePH')}" maxlength="30" autocomplete="off">
+            <label class="form-label" for="s-number">${t('groupDetail.colNumber')}</label>
+            <input type="number" id="s-number" class="form-input" value="${s?.number ?? nextNum}" min="0" max="999" inputmode="numeric">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" for="s-number">${t('groupDetail.colNumber')}</label>
-            <input type="number" id="s-number" class="form-input" value="${s?.number ?? nextNum}" min="0" max="999">
+            <label class="form-label" for="s-registered">${t('groupDetail.registeredAtLabel')}</label>
+            <input type="date" id="s-registered" class="form-input" value="${s?.registeredAt || today}" max="${today}">
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3); margin-bottom:var(--space-3);">
           <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" for="s-age">${t('groupDetail.colAge')}</label>
-            <input type="number" id="s-age" class="form-input" value="${s?.age ?? ''}" placeholder="${t('groupDetail.agePH')}" min="1" max="120">
+            <input type="number" id="s-age" class="form-input" value="${s?.age ?? ''}" placeholder="${t('groupDetail.agePH')}" min="1" max="120" inputmode="numeric">
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" for="s-gender">${t('groupDetail.colGender')}</label>
@@ -397,42 +508,13 @@ export class GroupDetailPage {
           </div>
         </div>
 
-        <div class="form-group" style="margin-bottom:var(--space-4);">
+        <div class="form-group" style="margin-bottom:var(--space-3);">
           <label class="form-label" for="s-phone">${t('groupDetail.colPhone')} <span class="form-label-optional">${t('common.optional')}</span></label>
           <input type="tel" id="s-phone" class="form-input" value="${escapeHtml(s?.phone || '')}" placeholder="${t('groupDetail.phonePH')}">
         </div>
 
-        <div class="divider"></div>
-
-        <!-- 수업 정보 -->
-        <div style="font-size:12px; font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-3); margin-top:var(--space-3);">${t('groupDetail.classInfo')}</div>
-
-        <div class="form-group" style="margin-bottom:var(--space-3);">
-          <label class="form-label">${t('groupDetail.attendDaysLabel')} <span class="form-label-optional">${t('common.optional')}</span></label>
-          <div style="display:flex; gap:var(--space-1); flex-wrap:wrap;" id="days-picker">
-            ${DAYS.map(d => {
-              const checked = (s?.attendanceDays || []).includes(d);
-              return `<button type="button" class="day-btn${checked ? ' day-btn-active' : ''}" data-day="${d}"
-                style="width:38px; height:38px; border-radius:var(--radius-full); border:1.5px solid ${checked ? 'var(--color-primary)' : 'var(--color-border)'}; background:${checked ? 'var(--color-primary)' : 'transparent'}; color:${checked ? 'white' : 'var(--color-text-muted)'}; font-size:13px; font-weight:600; cursor:pointer; transition:all var(--transition-fast); font-family:var(--font-family);">${localizeDay(d)}</button>`;
-            }).join('')}
-          </div>
-          <input type="hidden" id="s-days" value="${escapeHtml((s?.attendanceDays || []).join(','))}">
-        </div>
-
-        <div class="form-group" style="margin-bottom:var(--space-3);">
-          <label class="form-label">${t('groupDetail.classTimeLabel')} <span class="form-label-optional">${t('common.optional')}</span></label>
-          <div id="time-inputs-container"></div>
-        </div>
-
-        <div class="form-group" style="margin-bottom:var(--space-4);">
-          <label class="form-label" for="s-registered">${t('groupDetail.registeredAtLabel')}</label>
-          <input type="date" id="s-registered" class="form-input" value="${s?.registeredAt || today}" max="${today}">
-        </div>
-
-        <div class="divider"></div>
-
         <!-- 메모 -->
-        <div class="form-group" style="margin-top:var(--space-3); margin-bottom:${s === null ? 'var(--space-4)' : '0'};">
+        <div class="form-group" style="margin-bottom:${s === null ? 'var(--space-4)' : '0'};">
           <label class="form-label" for="s-memo">${t('groupDetail.memoLabel')} <span class="form-label-optional">${t('common.optional')}</span></label>
           <textarea id="s-memo" class="form-textarea" placeholder="${t('groupDetail.memoPH')}" maxlength="300" style="min-height:64px;">${escapeHtml(s?.memo || '')}</textarea>
         </div>
@@ -484,6 +566,9 @@ export class GroupDetailPage {
           <input type="text" id="s-contract-memo" class="form-input" value="" placeholder="${t('groupDetail.contractMemoPH')}" maxlength="100">
         </div>
         ` : ''}
+
+          </div>
+        </details>
 
       </div>
     `;
@@ -542,6 +627,7 @@ export class GroupDetailPage {
         btn.addEventListener('click', () => {
           const day = btn.dataset.day;
           const isActive = btn.classList.toggle('day-btn-active');
+          btn.setAttribute('aria-pressed', String(isActive));
           btn.style.background  = isActive ? 'var(--color-primary)' : 'transparent';
           btn.style.borderColor = isActive ? 'var(--color-primary)' : 'var(--color-border)';
           btn.style.color       = isActive ? 'white' : 'var(--color-text-muted)';
@@ -574,9 +660,61 @@ export class GroupDetailPage {
           document.getElementById('contract-count-fields').style.display  = type === 'count'  ? 'block' : 'none';
           const memoWrap = document.getElementById('s-contract-memo-wrap');
           if (memoWrap) memoWrap.style.display = type !== 'none' ? 'block' : 'none';
+          this._clearErrors();
         });
       });
+
+      // 추가 화면 → 여러 명 추가 화면으로 전환
+      document.getElementById('s-bulk-link')?.addEventListener('click', () => this._openBulkAdd());
+
+      // 이름 칸에서 Enter → 저장 (추가 화면에서는 '추가')
+      document.getElementById('s-name')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); Modal._confirm(); }
+      });
+
+      // 고친 칸은 오류 표시 해제 (모달 본문은 공유되므로 속성 대입으로 중복 등록 방지)
+      const body = document.querySelector('#modal-backdrop .modal-body');
+      if (body) body.oninput = body.onchange = (e) => this._clearFieldError(e.target);
     }, 100);
+  }
+
+  // ─── 입력 오류 표시 ─────────────────────────────────────────────
+
+  /** 틀린 칸을 빨갛게 표시하고 메시지를 달고, 첫 칸으로 이동. 접힌 칸이면 펼친다. */
+  _showErrors(errors) {
+    this._clearErrors();
+    let first = null;
+    for (const err of errors) {
+      const el = document.getElementById(err.field);
+      if (!el) continue;
+      const msg = t(err.key, err.params);
+      el.classList.add('is-invalid');
+      el.setAttribute('aria-invalid', 'true');
+      const msgEl = document.createElement('div');
+      msgEl.className = 'form-error field-error-msg';
+      msgEl.dataset.for = err.field;
+      msgEl.textContent = msg;
+      el.insertAdjacentElement('afterend', msgEl);
+      const details = el.closest('details');
+      if (details) details.open = true;
+      if (!first) first = { el, msg };
+    }
+    if (first) {
+      first.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      first.el.focus({ preventScroll: true });
+      Toast.error(first.msg);
+    }
+  }
+
+  _clearErrors() {
+    document.querySelectorAll('#modal-backdrop .is-invalid').forEach(el => this._clearFieldError(el));
+  }
+
+  _clearFieldError(el) {
+    if (!el?.classList?.contains('is-invalid')) return;
+    el.classList.remove('is-invalid');
+    el.removeAttribute('aria-invalid');
+    document.querySelector(`#modal-backdrop .field-error-msg[data-for="${el.id}"]`)?.remove();
   }
 
   // ─── 저장 ───────────────────────────────────────────────────────
@@ -602,58 +740,95 @@ export class GroupDetailPage {
     };
   }
 
-  async _submitAdd() {
+  /** 추가 화면의 수강 계약 입력값 (추가 화면이 아니면 type 'none') */
+  _readContract() {
+    const type = document.getElementById('s-contract-type')?.value || 'none';
+    return {
+      type,
+      startDate: (type === 'period'
+        ? document.getElementById('s-period-start')?.value
+        : document.getElementById('s-count-start')?.value) || todayStr(),
+      endDate:    document.getElementById('s-contract-end')?.value || '',
+      totalCount: document.getElementById('s-contract-total')?.value || '',
+      memo:       document.getElementById('s-contract-memo')?.value?.trim() || '',
+    };
+  }
+
+  /**
+   * 학생 추가. 모든 칸을 먼저 검사한 뒤 학생·계약을 저장한다.
+   * 실패하면 false를 반환해 창과 입력 내용을 유지한다 (Modal 참고).
+   * @param {{addAnother?: boolean}} opts  true면 저장 후 창을 비우고 다음 학생 입력을 이어감
+   */
+  async _submitAdd({ addAnother = false } = {}) {
     const data = this._readForm();
-    if (!data.name) { Toast.error(t('messages.nameRequired')); return; }
+    const contract = this._readContract();
+    const errors = [...validateStudent(data), ...validateContract(contract)];
+    if (errors.length) { this._showErrors(errors); return false; }
+    this._clearErrors();
+
     try {
       const student = await StudentsDB.create({ groupId: this.groupId, ...data });
-
-      // 계약 정보가 입력된 경우 함께 저장
-      const contractType = document.getElementById('s-contract-type')?.value || 'none';
-      if (contractType !== 'none') {
-        const startDate  = contractType === 'period'
-          ? (document.getElementById('s-period-start')?.value || todayStr())
-          : (document.getElementById('s-count-start')?.value  || todayStr());
-        const endDate    = document.getElementById('s-contract-end')?.value || '';
-        const totalCount = document.getElementById('s-contract-total')?.value
-          ? Number(document.getElementById('s-contract-total').value) : null;
-        const memo = document.getElementById('s-contract-memo')?.value?.trim() || '';
-
-        if (contractType === 'period' && !endDate) {
-          Toast.error(t('messages.contractEndReq'));
-          await StudentsDB.delete(student.id); // 학생도 롤백
-          return;
+      if (contract.type !== 'none') {
+        try {
+          await ContractsDB.create({
+            studentId: student.id,
+            groupId: this.groupId,
+            type: contract.type,
+            startDate: contract.startDate,
+            endDate: contract.type === 'period' ? contract.endDate : '',
+            totalCount: contract.type === 'count' ? Number(contract.totalCount) : null,
+            memo: contract.memo,
+          });
+        } catch (e) {
+          // 계약 저장 실패 → 학생도 되돌려 반쯤 저장된 상태를 남기지 않음
+          await StudentsDB.delete(student.id).catch(() => {});
+          throw e;
         }
-        if (contractType === 'count' && !totalCount) {
-          Toast.error(t('messages.contractTotalReq'));
-          await StudentsDB.delete(student.id);
-          return;
-        }
-
-        await ContractsDB.create({
-          studentId: student.id,
-          groupId: this.groupId,
-          type: contractType,
-          startDate,
-          endDate,
-          totalCount,
-          memo,
-        });
       }
+    } catch (e) {
+      console.warn('[GroupDetail] add student failed:', e);
+      Toast.error(t('messages.saveFailed'));
+      return false;
+    }
 
+    await this._reload().catch(e => console.warn('[GroupDetail] reload failed:', e));
+
+    if (addAnother) {
+      await this._resetAddForm();
+      Toast.success(t('messages.studentCreatedNext', { name: data.name }));
+    } else {
       Toast.success(t('messages.studentCreated'));
-      await this._reload();
-    } catch (e) { Toast.error(t('messages.saveFailed')); }
+    }
+    return true;
+  }
+
+  /** "저장하고 계속 추가" 후 다음 학생용으로 비우기. 요일·시간·등록일은 같은 반에서 대개 같으므로 유지 */
+  async _resetAddForm() {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    ['s-name', 's-age', 's-phone', 's-memo', 's-contract-end', 's-contract-total', 's-contract-memo']
+      .forEach(id => set(id, ''));
+    set('s-gender', '');
+    set('s-number', await StudentsDB.nextNumber(this.groupId).catch(() => ''));
+    document.querySelector('.contract-type-btn[data-type="none"]')?.click();
+    this._clearErrors();
+    document.querySelector('#modal-backdrop .modal')?.scrollTo?.({ top: 0 });
+    document.getElementById('s-name')?.focus();
   }
 
   async _submitEdit(id) {
     const data = this._readForm();
-    if (!data.name) { Toast.error(t('messages.nameRequired')); return; }
+    const errors = validateStudent(data);
+    if (errors.length) { this._showErrors(errors); return false; }
     try {
       await StudentsDB.update(id, data);
-      Toast.success(t('messages.studentUpdated'));
-      await this._reload();
-    } catch (e) { Toast.error(t('messages.saveFailed')); }
+    } catch (e) {
+      console.warn('[GroupDetail] edit student failed:', e);
+      Toast.error(t('messages.saveFailed'));
+      return false;
+    }
+    Toast.success(t('messages.studentUpdated'));
+    await this._reload().catch(e => console.warn('[GroupDetail] reload failed:', e));
+    return true;
   }
 
   async _deleteStudent(id) {
@@ -984,8 +1159,9 @@ export class GroupDetailPage {
         const totalCount = document.getElementById('cf-total')?.value ? Number(document.getElementById('cf-total').value) : null;
         const memo       = document.getElementById('cf-memo')?.value?.trim() || '';
 
-        if (contractType === 'period' && !endDate)    { Toast.error(t('messages.contractEndReq')); return; }
-        if (contractType === 'count' && !totalCount)  { Toast.error(t('messages.contractTotalReq')); return; }
+        // 실패 시 false → 창과 입력 내용 유지
+        if (contractType === 'period' && !endDate)    { Toast.error(t('messages.contractEndReq')); return false; }
+        if (contractType === 'count' && !totalCount)  { Toast.error(t('messages.contractTotalReq')); return false; }
 
         try {
           if (isEdit) {
@@ -1005,7 +1181,7 @@ export class GroupDetailPage {
           }
           await this._loadContractStatus();
           onBack();
-        } catch (e) { Toast.error(t('messages.saveFailed')); }
+        } catch (e) { Toast.error(t('messages.saveFailed')); return false; }
       },
     });
 

@@ -5,6 +5,11 @@
  *   Modal.open({ title, body (HTML string), onConfirm, confirmText, cancelText, danger })
  *   Modal.close()
  *   Modal.confirm({ title, message }) → Promise<boolean>
+ *
+ * onConfirm / onSecondary 는 Promise를 반환할 수 있다. 끝날 때까지 버튼을 잠그고 기다린다.
+ *   - false 반환(또는 예외) → 창을 닫지 않음 (입력 오류·저장 실패 시 입력 내용 유지)
+ *   - 처리 중 다른 모달을 열었으면 그 모달을 닫지 않음
+ *   - onSecondary 는 성공해도 닫지 않음 ("저장하고 계속 추가" 등)
  */
 
 import { focusFirst } from '../utils/dom.js';
@@ -15,6 +20,9 @@ const Modal = {
   _onConfirm: null,
   _previousFocus: null,
   _closeTimer: null,
+  _onSecondary: null,
+  _openSeq: 0,   // open() 호출마다 증가 — 처리 중 새 모달이 열렸는지 판별
+  _busy: false,  // 확인/보조 동작 처리 중 (중복 클릭 방지)
 
   _getBackdrop() {
     if (!this._backdrop) {
@@ -34,8 +42,11 @@ const Modal = {
    * @param {boolean} [opts.danger]     red confirm button
    * @param {boolean} [opts.hideCancel]
    * @param {boolean} [opts.hideConfirm]
+   * @param {Function} [opts.onSecondary]   보조 버튼 동작 (성공해도 창 유지)
+   * @param {string} [opts.secondaryText]   보조 버튼 문구 (있을 때만 버튼 표시)
    */
-  open({ title, body, onConfirm, confirmText, cancelText, danger = false, hideCancel = false, hideConfirm = false }) {
+  open({ title, body, onConfirm, confirmText, cancelText, danger = false, hideCancel = false, hideConfirm = false,
+         onSecondary = null, secondaryText = '' }) {
     confirmText = confirmText ?? t('modal.confirm');
     cancelText  = cancelText  ?? t('modal.cancel');
     const backdrop = this._getBackdrop();
@@ -48,7 +59,9 @@ const Modal = {
       this._closeTimer = null;
     }
 
+    this._openSeq++;
     this._onConfirm = onConfirm;
+    this._onSecondary = onSecondary;
     this._previousFocus = document.activeElement;
 
     backdrop.querySelector('.modal-title').textContent = title;
@@ -70,7 +83,13 @@ const Modal = {
     if (hideConfirm) confirmBtn.style.display = 'none';
     else             confirmBtn.style.display = '';
 
-    footer.style.display = (hideCancel && hideConfirm) ? 'none' : '';
+    // 보조 버튼 (취소와 확인 사이). 처리 중이던 이전 모달의 잠금도 여기서 풀린다.
+    const secondaryBtn = this._getSecondaryBtn(footer, confirmBtn);
+    secondaryBtn.textContent = secondaryText;
+    secondaryBtn.style.display = (onSecondary && secondaryText) ? '' : 'none';
+    this._setBusy(false);
+
+    footer.style.display = (hideCancel && hideConfirm && !(onSecondary && secondaryText)) ? 'none' : '';
 
     backdrop.style.display = 'flex';
     // 이전 모달에서 스크롤된 위치 초기화
@@ -80,7 +99,10 @@ const Modal = {
     // Focus management
     setTimeout(() => {
       const body = backdrop.querySelector('.modal-body');
-      focusFirst(body) || confirmBtn.focus();
+      // [autofocus] 칸 우선, 없으면 첫 포커스 가능 요소, 그마저 없으면 확인 버튼
+      const preferred = body.querySelector('[autofocus]');
+      if (preferred) preferred.focus();
+      else if (!focusFirst(body)) confirmBtn.focus();
     }, 150);
 
     // Trap focus
@@ -100,11 +122,57 @@ const Modal = {
     }, 200);
 
     this._onConfirm = null;
+    this._onSecondary = null;
   },
 
   _confirm() {
-    if (this._onConfirm) this._onConfirm();
-    this.close();
+    return this._runAction(this._onConfirm, { closeOnSuccess: true });
+  },
+
+  _secondary() {
+    return this._runAction(this._onSecondary, { closeOnSuccess: false });
+  },
+
+  /** 동작을 실행하고 결과에 따라 창을 닫거나 유지한다 (위 Usage 참고) */
+  async _runAction(fn, { closeOnSuccess }) {
+    if (this._busy) return;
+    if (!fn) { if (closeOnSuccess) this.close(); return; }
+
+    const seq = this._openSeq;
+    this._setBusy(true);
+    let ok = true;
+    try {
+      ok = (await fn()) !== false;
+    } catch (e) {
+      console.error('[Modal] action failed:', e);
+      ok = false;
+    }
+    if (seq !== this._openSeq) return; // 처리 중 다른 모달이 열림 — 그 모달은 건드리지 않음
+    this._setBusy(false);
+    if (ok && closeOnSuccess) this.close();
+  },
+
+  _setBusy(busy) {
+    this._busy = busy;
+    const backdrop = this._getBackdrop();
+    backdrop?.querySelectorAll('.modal-confirm, .modal-secondary').forEach(b => {
+      b.disabled = busy;
+      b.setAttribute('aria-busy', busy ? 'true' : 'false');
+    });
+  },
+
+  /** 보조 버튼은 index.html에 없으므로 처음 필요할 때 만든다 */
+  _getSecondaryBtn(footer, confirmBtn) {
+    let btn = footer.querySelector('.modal-secondary');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-outline modal-secondary';
+      btn.style.display = 'none';
+      btn.addEventListener('click', () => this._secondary());
+      footer.insertBefore(btn, confirmBtn);
+    }
+    return btn;
   },
 
   /**

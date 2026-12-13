@@ -26,6 +26,7 @@ const SHELL_ASSETS = [
   '/js/services/premium.js',
   '/js/services/billing.js',
   '/js/services/entitlement.js',
+  '/js/services/student-input.js',
   '/js/services/ads.js',
   '/js/services/stats.js',
   '/js/services/export.js',

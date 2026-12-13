@@ -123,6 +123,7 @@ export function focusFirst(container) {
     'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
   );
   if (focusable) focusable.focus();
+  return !!focusable;
 }
 
 /**
