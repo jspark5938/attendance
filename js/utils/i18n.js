@@ -103,6 +103,9 @@ export const FREE_LIMITS = { groups: 1, students: 20 };
 
 export const PREMIUM_PRICE = '₩9,900';
 
+/** 웹 안내/로딩 전 표시용 기본 가격. Android는 Play 현지 가격(priceString)으로 덮어쓴다. */
+export const SUBSCRIPTION_PRICES = { monthly: '₩2,900', yearly: '₩24,900' };
+
 // Keys that were originally functions taking a name parameter
 const _MSG_FUNCTION_KEYS = new Set(['deleteGroupConfirm', 'deleteStudentConfirm']);
 
