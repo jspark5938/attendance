@@ -165,6 +165,17 @@ async function _offerMigration() {
 }
 
 async function init() {
+  // 구독 상태 변경 → 배너 숨김/재표시 (앱 수명 동안 1회 등록)
+  PremiumService.onChange((isPremium) => {
+    AdsService.setPremium(isPremium).catch(e => console.warn('[App] AdsService.setPremium failed:', e));
+  });
+
+  // 포그라운드 복귀 시 구독 상태 재확인 (갱신·해지·환불 반영). Capacitor WebView도 visibilitychange를 발생시킨다.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !_appInitialized) return;
+    PremiumService.refresh().catch(e => console.warn('[App] premium refresh failed:', e));
+  });
+
   // Handle Google redirect result (web only)
   await AuthService.handleRedirectResult().catch(() => {});
 
@@ -187,7 +198,8 @@ async function init() {
       AuthService.exitGuestMode();
       await _offerMigration();
       if (_appInitialized && _router) {
-        // 게스트 모드에서 로그인한 경우 — 앱 재초기화 없이 현재 페이지만 갱신
+        // 게스트 모드에서 로그인한 경우 — 앱 재초기화 없이 구독 상태와 현재 페이지만 갱신
+        await PremiumService.load();
         await _router.refresh();
       } else {
         await _initApp();
@@ -195,6 +207,7 @@ async function init() {
     } else if (AuthService.isGuestMode()) {
       await _initApp();
     } else {
+      await PremiumService.clear();
       _appInitialized = false;
       if (_router) { _router.stop(); _router = null; }
       await _showLoginPage();
