@@ -154,6 +154,32 @@ export const AdsService = {
     });
   },
 
+  /**
+   * 구독 상태 변경 시 호출 (PremiumService.onChange).
+   * 프리미엄: 배너 제거 + 하단 여백 0. 무료로 돌아오면 배너 다시 표시.
+   */
+  async setPremium(isPremium) {
+    if (isPremium) {
+      this.hide();
+      if (!isAndroid) return;
+      const AdMob = window.Capacitor?.Plugins?.AdMob;
+      this._bannerListeners?.forEach(h => Promise.resolve(h).then(x => x?.remove?.()));
+      this._bannerListeners = [];
+      try { await AdMob?.removeBanner(); } catch (e) { /* 배너가 없으면 무시 */ }
+      this._setOffset(0);
+      return;
+    }
+    if (isAndroid) {
+      if (this._admobReady) {
+        await this._showBannerWithRetry(window.Capacitor?.Plugins?.AdMob, 0);
+      } else {
+        await this._initAdMobWithConsent();
+      }
+    } else {
+      this._showAdSense();
+    }
+  },
+
   /** AdSense: push ad units that haven't been initialized yet */
   _showAdSense() {
     try {
@@ -194,22 +220,25 @@ export const AdsService = {
     document.documentElement.style.setProperty('--ad-bottom-offset', `${px}px`);
   },
 
-  /** UMP 동의 획득 후 광고를 초기화하는 진입점 */
-  async _initAdMobWithConsent() {
-    try {
-      const AdMob = window.Capacitor?.Plugins?.AdMob;
-      if (!AdMob) return;
+  /** UMP 동의 획득 후 광고를 초기화하는 진입점 (중복 호출 시 같은 Promise 반환) */
+  _initAdMobWithConsent() {
+    this._initPromise ??= (async () => {
+      try {
+        const AdMob = window.Capacitor?.Plugins?.AdMob;
+        if (!AdMob) return;
 
-      const canRequestAds = await this._requestConsent(AdMob);
-      if (!canRequestAds) {
-        console.warn('[AdsService] canRequestAds=false, skipping banner.');
-        return;
+        const canRequestAds = await this._requestConsent(AdMob);
+        if (!canRequestAds) {
+          console.warn('[AdsService] canRequestAds=false, skipping banner.');
+          return;
+        }
+
+        await this._initAdMob();
+      } catch (e) {
+        console.warn('[AdsService] consent/init failed:', e);
       }
-
-      await this._initAdMob();
-    } catch (e) {
-      console.warn('[AdsService] consent/init failed:', e);
-    }
+    })();
+    return this._initPromise;
   },
 
   /**
@@ -255,6 +284,7 @@ export const AdsService = {
    * attempt: 현재 시도 횟수 (0부터 시작)
    */
   async _showBannerWithRetry(AdMob, attempt) {
+    if (!AdMob || store.get('isPremium')) return;
     if (attempt >= MAX_RETRY) {
       console.warn('[AdsService] Banner failed after max retries, giving up.');
       return;
@@ -266,11 +296,16 @@ export const AdsService = {
       (await this._getSafeAreaBottom());
 
     // 이전 리스너 정리 (재시도 시 중복 등록 방지)
-    this._bannerListeners?.forEach(h => h.remove?.());
+    this._bannerListeners?.forEach(h => Promise.resolve(h).then(x => x?.remove?.()));
     this._bannerListeners = [];
 
     this._bannerListeners.push(
       AdMob.addListener('bannerAdLoaded', (info) => {
+        if (store.get('isPremium')) {
+          AdMob.removeBanner().catch(() => {});
+          this._setOffset(0);
+          return;
+        }
         const height = info?.adSize?.height ?? 60;
         this._setOffset(height + safeBottom);
       })
