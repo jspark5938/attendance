@@ -4,6 +4,8 @@
 !.dev.vars.example
 .env*
 !.env.example
+# RevenueCat function kit 설정 (비밀 값은 Secret Manager에 있고 여기엔 없음)
+!function-kits/*/config-*/.env.*
 www
 node_modules
 package-lock.json
