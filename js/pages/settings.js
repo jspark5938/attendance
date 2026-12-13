@@ -10,6 +10,7 @@ import { AuthService } from '../services/auth.js';
 import { readLegacyIndexedDB, hasLegacyData } from '../services/migration.js';
 import { t, getLocale, setLocale } from '../utils/i18n.js';
 import AdsService from '../services/ads.js';
+import store from '../state/store.js';
 
 export class SettingsPage {
   constructor() {
@@ -132,6 +133,17 @@ export class SettingsPage {
             <div>
               <button class="btn btn-primary" id="save-alert-settings-btn">${t('settings.saveBtn')}</button>
             </div>
+          </div>
+        </div>
+
+        <!-- Subscription -->
+        <div class="card" style="margin-bottom: var(--space-4);">
+          <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-4);">
+            <div>
+              <div style="font-weight:600; margin-bottom:2px;">${t('subscription.settingsTitle')}</div>
+              <div style="font-size:13px; color:var(--color-text-muted);">${store.get('isPremium') ? t('subscription.settingsActive') : t('subscription.settingsFree')}</div>
+            </div>
+            <a href="#/premium" class="btn btn-secondary" style="flex-shrink:0;">${t('subscription.settingsBtn')}</a>
           </div>
         </div>
 

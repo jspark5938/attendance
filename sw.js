@@ -4,7 +4,7 @@
  * After first visit, app works fully offline.
  */
 
-const CACHE_NAME = 'attendance-app-v13';
+const CACHE_NAME = 'attendance-app-v14';
 
 const SHELL_ASSETS = [
   '/',
@@ -24,6 +24,8 @@ const SHELL_ASSETS = [
   '/js/db/contracts.js',
   '/js/db/closedDays.js',
   '/js/services/premium.js',
+  '/js/services/billing.js',
+  '/js/services/entitlement.js',
   '/js/services/ads.js',
   '/js/services/stats.js',
   '/js/services/export.js',
