@@ -6,7 +6,7 @@
  */
 
 import { PremiumService } from '../services/premium.js';
-import { BillingService } from '../services/billing.js';
+import { BillingService, describeBillingError } from '../services/billing.js';
 import { AuthService } from '../services/auth.js';
 import Toast from '../components/toast.js';
 import { t, getLocale, SUBSCRIPTION_PRICES } from '../utils/i18n.js';
@@ -16,6 +16,17 @@ const APP_ID = 'com.jspark5938.attendance';
 const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${APP_ID}`;
 
 /** Play 상품 ID는 'premium_yearly' 또는 'premium_yearly:base-plan' 형태 */
+/** 토스트 끝에 오류 코드를 붙인다 — 휴대폰에서 설정 문제(예: 23 CONFIGURATION_ERROR)를 바로 구분하려고 */
+function _withCode(msg, e) {
+  const code = describeBillingError(e);
+  return code ? `${msg} (${code})` : msg;
+}
+
+function _logBillingError(where, e) {
+  console.warn(`[PremiumPage] ${where} failed:`, describeBillingError(e),
+    e?.message ?? '', e?.data?.underlyingErrorMessage ?? '');
+}
+
 function _baseProductId(productId) {
   return (productId ?? '').split(':')[0];
 }
@@ -191,8 +202,8 @@ export class PremiumPage {
         if (el && o.priceString) el.textContent = o.priceString;
       }
     } catch (e) {
-      console.warn('[PremiumPage] offerings failed:', e);
-      Toast.error(t('subscription.loadFailed'));
+      _logBillingError('offerings', e);
+      Toast.error(_withCode(t('subscription.loadFailed'), e));
     }
   }
 
@@ -218,8 +229,8 @@ export class PremiumPage {
       }
       // cancelled: 메시지 없이 복귀
     } catch (e) {
-      console.warn('[PremiumPage] purchase failed:', e);
-      Toast.error(t('subscription.purchaseFailed'));
+      _logBillingError('purchase', e);
+      Toast.error(_withCode(t('subscription.purchaseFailed'), e));
     } finally {
       this._setBusy(false);
     }
@@ -235,8 +246,8 @@ export class PremiumPage {
       if (store.get('isPremium')) Toast.success(t('subscription.restored'));
       else Toast.info(t('subscription.nothingToRestore'));
     } catch (e) {
-      console.warn('[PremiumPage] restore failed:', e);
-      Toast.error(t('subscription.purchaseFailed'));
+      _logBillingError('restore', e);
+      Toast.error(_withCode(t('subscription.purchaseFailed'), e));
     } finally {
       this._setBusy(false);
     }

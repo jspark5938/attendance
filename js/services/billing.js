@@ -25,6 +25,24 @@ let _configured = false;
 let _uid = null;
 let _packages = null; // { monthly: pkg, yearly: pkg }
 
+// init/logOut을 한 줄로 세운다. 로그인 직후엔 PremiumService.refresh()와 구독 화면이
+// 동시에 init()을 불러 configure가 여러 번 나가던 문제가 있었다.
+let _queue = Promise.resolve();
+function _serial(fn) {
+  const run = _queue.then(fn, fn);
+  _queue = run.catch(() => {});
+  return run;
+}
+
+/** 결제 오류 → 토스트·로그용 짧은 설명. RevenueCat 오류는 "23 CONFIGURATION_ERROR" 형태 */
+export function describeBillingError(e) {
+  if (!e) return '';
+  const code = e.code != null ? String(e.code) : '';
+  const name = e.data?.readableErrorCode ?? e.readableErrorCode ?? '';
+  if (code) return [code, name].filter(Boolean).join(' ');
+  return e.message ?? String(e);
+}
+
 export const BillingService = {
   isSupported() {
     return window.Capacitor?.getPlatform?.() === 'android'
@@ -33,32 +51,36 @@ export const BillingService = {
   },
 
   /** uid로 SDK 설정. 이미 설정됐으면 uid가 바뀐 경우에만 logIn */
-  async init(uid) {
-    if (!this.isSupported() || !uid) return;
-    const P = plugin();
-    if (!_configured) {
-      await P.configure({ apiKey: REVENUECAT_API_KEY, appUserID: uid });
-      _configured = true;
-      _uid = uid;
-      return;
-    }
-    if (_uid !== uid) {
-      await P.logIn({ appUserID: uid });
-      _uid = uid;
-      _packages = null;
-    }
+  init(uid) {
+    if (!this.isSupported() || !uid) return Promise.resolve();
+    return _serial(async () => {
+      const P = plugin();
+      if (!_configured) {
+        await P.configure({ apiKey: REVENUECAT_API_KEY, appUserID: uid });
+        _configured = true;
+        _uid = uid;
+        return;
+      }
+      if (_uid !== uid) {
+        await P.logIn({ appUserID: uid });
+        _uid = uid;
+        _packages = null;
+      }
+    });
   },
 
-  async logOut() {
-    if (!_configured || !_uid) return;
-    _uid = null;
-    _packages = null;
-    try {
-      await plugin().logOut();
-    } catch (e) {
-      // 익명 사용자 상태에서 logOut 하면 오류가 나므로 무시
-      console.warn('[BillingService] logOut:', e?.message ?? e);
-    }
+  logOut() {
+    return _serial(async () => {
+      if (!_configured || !_uid) return;
+      _uid = null;
+      _packages = null;
+      try {
+        await plugin().logOut();
+      } catch (e) {
+        // 익명 사용자 상태에서 logOut 하면 오류가 나므로 무시
+        console.warn('[BillingService] logOut:', e?.message ?? e);
+      }
+    });
   },
 
   /** → [{ id: 'monthly'|'yearly', priceString }] */
