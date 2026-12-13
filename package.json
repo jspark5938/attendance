@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node build.js",
     "sync": "npm run build && npx cap sync android",
+    "test": "node --test \"tests/*.test.mjs\"",
     "postinstall": "node scripts/fix-proguard.js"
   },
   "repository": {
