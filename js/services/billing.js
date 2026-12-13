@@ -9,7 +9,7 @@
 
 // RevenueCat 공개 Android SDK 키 (goog_로 시작). 공개 키는 클라이언트 노출을 전제로 한다.
 // docs/subscription-setup.md 4단계에서 발급한 값으로 교체할 것.
-const REVENUECAT_API_KEY = 'goog_REPLACE_ME';
+const REVENUECAT_API_KEY = 'goog_nBEXOkagPlKuoOhIbpOGbSDLOuJ';
 
 const PACKAGE_IDS = { monthly: '$rc_monthly', yearly: '$rc_annual' };
 
