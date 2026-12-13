@@ -1,1 +1,17 @@
-{}
+{
+  "functions": [
+    {
+      "kit": "revenuecat",
+      "sourcePackage": {
+        "name": "@revenuecat/firestore-revenuecat-purchases"
+      },
+      "source": "function-kits\\revenuecat\\source",
+      "instances": {
+        "revenuecat": "function-kits\\revenuecat\\config-revenuecat"
+      },
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ]
+}
