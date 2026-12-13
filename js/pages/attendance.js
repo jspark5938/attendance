@@ -12,6 +12,7 @@ import Toast from '../components/toast.js';
 import { escapeHtml } from '../utils/dom.js';
 import { todayStr, shiftDate, formatDateKo, isFuture, daysToNextClass } from '../utils/date.js';
 import { STATUS_LIST, t } from '../utils/i18n.js';
+import { ReviewService } from '../services/review.js';
 
 export class AttendancePage {
   constructor(params, query) {
@@ -23,6 +24,13 @@ export class AttendancePage {
     this.contractMap = {}; // studentId → active contract
     this._saving = new Set(); // prevent double-saves
     this._attendanceCache = {}; // studentId → record[] (built in _loadContracts)
+    this._checkedIn = false; // 이 화면에서 출석을 저장했는지 (리뷰 요청 시점 판단)
+  }
+
+  /** 출석 저장 성공 시 호출 — 리뷰 요청 조건 집계 */
+  _noteCheckIn() {
+    this._checkedIn = true;
+    ReviewService.noteCheckIn();
   }
 
   async render() {
@@ -354,6 +362,7 @@ export class AttendancePage {
           status,
         });
         this.attendanceMap[studentId] = rec;
+        this._noteCheckIn();
         // Check if count-based contract is exhausted → activate pending
         if (['present', 'late', 'early'].includes(status)) {
           await this._checkAndActivatePending(studentId);
@@ -378,6 +387,7 @@ export class AttendancePage {
 
     try {
       await AttendanceDB.bulkSet(records);
+      this._noteCheckIn();
       // Update local map
       records.forEach(r => { this.attendanceMap[r.studentId] = { ...r, id: `${r.studentId}_${r.date}`, markedAt: new Date().toISOString() }; });
       // Update all buttons in UI
@@ -396,6 +406,7 @@ export class AttendancePage {
     const records = targets.map(s => ({ studentId: s.id, groupId: this.groupId, date: this.date, status }));
     try {
       await AttendanceDB.bulkSet(records);
+      this._noteCheckIn();
       records.forEach(r => { this.attendanceMap[r.studentId] = { ...r, id: `${r.studentId}_${r.date}`, markedAt: new Date().toISOString() }; });
       targets.forEach(s => {
         const card = document.querySelector(`[data-student-id="${s.id}"].student-card`);
@@ -548,6 +559,7 @@ export class AttendancePage {
         makeupDate: (absentType === 'makeup') ? (makeupDate || null) : null,
       });
       this.attendanceMap[student.id] = rec;
+      this._noteCheckIn();
 
       if (absentType === 'extend') {
         const contract = this.contractMap[student.id];
@@ -587,5 +599,8 @@ export class AttendancePage {
     }
   }
 
-  destroy() {}
+  destroy() {
+    // 출석 체크를 마치고 화면을 떠나는 시점 — 작업을 방해하지 않는 자연스러운 쉬는 지점
+    if (this._checkedIn) ReviewService.maybeRequestLater();
+  }
 }

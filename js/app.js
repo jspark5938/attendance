@@ -11,6 +11,7 @@ import { BottomNav } from './components/bottom-nav.js';
 import { PremiumService } from './services/premium.js';
 import { AdsService } from './services/ads.js';
 import { AuthService } from './services/auth.js';
+import { ReviewService } from './services/review.js';
 import { localHasData, migrateLocalToCloud } from './db/database.js';
 import { initLocale, getLocale, t } from './utils/i18n.js';
 
@@ -87,6 +88,9 @@ async function _initApp() {
   // 5. Show app shell and start router
   _showAppShell(true);
   _router.start();
+
+  // 앱 내 리뷰 요청 조건: 사용일 집계 (포그라운드 복귀는 init()의 visibilitychange에서)
+  ReviewService.noteAppOpen();
 
   // locale change → update lang attr + re-render nav + re-render current page
   window.addEventListener('localechange', (e) => {
@@ -173,6 +177,7 @@ async function init() {
   // 포그라운드 복귀 시 구독 상태 재확인 (갱신·해지·환불 반영). Capacitor WebView도 visibilitychange를 발생시킨다.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !_appInitialized) return;
+    ReviewService.noteAppOpen(); // 자정을 넘겨 복귀한 경우도 사용일로 집계
     PremiumService.refresh().catch(e => console.warn('[App] premium refresh failed:', e));
   });
 

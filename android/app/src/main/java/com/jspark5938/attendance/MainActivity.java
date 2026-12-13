@@ -21,6 +21,8 @@ public class MainActivity extends BridgeActivity {
         // super.onCreate 이전에 호출해야 ActionBar가 생성되지 않음
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         EdgeToEdge.enable(this);
+        // 앱 내부 플러그인은 super.onCreate(브리지 생성) 이전에 등록해야 JS에 노출됨
+        registerPlugin(InAppReviewPlugin.class);
         super.onCreate(savedInstanceState);
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
