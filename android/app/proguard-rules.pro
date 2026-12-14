@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# @capacitor-firebase/authentication ships handlers for optional providers (Facebook)
+# whose SDKs are not included in this app. The handlers are never used.
+-dontwarn com.facebook.**
