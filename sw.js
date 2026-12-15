@@ -35,6 +35,7 @@ const SHELL_ASSETS = [
   '/js/services/review-policy.js',
   '/js/services/ads.js',
   '/js/services/stats.js',
+  '/js/services/advanced-stats.js',
   '/js/services/export.js',
   '/js/services/holidays.js',
   '/js/components/modal.js',

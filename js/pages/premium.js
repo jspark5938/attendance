@@ -72,7 +72,7 @@ export class PremiumPage {
     const items = [
       { icon: '🚫', title: t('subscription.benefitNoAds'),  desc: t('subscription.benefitNoAdsDesc'),  soon: false },
       { icon: '📄', title: t('subscription.benefitExport'), desc: t('subscription.benefitExportDesc'), soon: false },
-      { icon: '📊', title: t('subscription.benefitStats'),  desc: t('subscription.benefitStatsDesc'),  soon: true },
+      { icon: '📊', title: t('subscription.benefitStats'),  desc: t('subscription.benefitStatsDesc'),  soon: false },
     ];
     return `
       <div class="card" style="margin-bottom:var(--space-5);">
