@@ -142,8 +142,9 @@ export const PremiumService = {
     return { allowed: true };
   },
 
+  /** 고급 통계(통계 화면 하단)는 구독자만 */
   async canViewAdvancedStats() {
-    return { allowed: true };
+    return { allowed: store.get('isPremium') === true };
   },
 };
 
