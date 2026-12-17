@@ -56,7 +56,7 @@ export class AttendancePage {
     this._scheduled   = this.students.filter(s => !s.attendanceDays?.length || s.attendanceDays.includes(todayDay));
     this._unscheduled = this.students.filter(s =>  s.attendanceDays?.length && !s.attendanceDays.includes(todayDay));
 
-    const summary = this._calcSummary();
+
     const hasGroups = this._scheduled.length > 0 && this._unscheduled.length > 0;
 
     return `
@@ -69,15 +69,12 @@ export class AttendancePage {
           <button class="date-nav-btn" id="next-date" aria-label="${t('attendance.nextDay')}">${icon('chevronRight', { size: 22 })}</button>
         </div>
 
-        <!-- Summary bar -->
-        <div class="stat-cards-grid" style="margin-bottom: var(--space-5);">
-          ${this._summaryCard(t('status.present'), summary.present, 'var(--color-present)')}
-          ${this._summaryCard(t('status.absent'), summary.absent, 'var(--color-absent)')}
-          ${this._summaryCard(t('status.late'), summary.late, 'var(--color-late)')}
-          ${this._summaryCard(t('status.early'), summary.early, 'var(--color-early)')}
-        </div>
+        <!-- 진행 막대 카드 -->
+        <div id="att-progress">${this._progressHtml()}</div>
 
-        <!-- Quick mark bar -->
+        <!-- 일괄 처리 (접어 둠) -->
+        <details class="att-bulk">
+          <summary class="att-bulk-summary">${t('attendance.bulkActions')}${icon('chevronRight', { size: 18, className: 'att-bulk-chevron' })}</summary>
         <div class="quick-mark-bar" style="margin-bottom: var(--space-3);">
           <span class="quick-mark-label">${t('attendance.allStudents')}</span>
           ${STATUS_LIST.map(s => `
@@ -96,6 +93,9 @@ export class AttendancePage {
             </button>
           `).join('')}
         </div>` : ''}
+        </details>
+
+        ${this.students.length ? `<div class="att-hint">${t('attendance.tapNameHint')}</div>` : ''}
 
         <!-- Student cards -->
         <div id="student-attendance-list" style="display:flex; flex-direction:column; gap: var(--space-2); margin-top: var(--space-3);">
@@ -104,6 +104,9 @@ export class AttendancePage {
             : this._renderGroupedList()
           }
         </div>
+
+        <!-- 아래 고정: 남은 학생 모두 출석 (내비게이션 위) -->
+        <div class="att-fab-bar" id="att-fab-bar">${this._fabHtml()}</div>
 
         <!-- Hidden flatpickr input -->
         <input type="text" id="date-picker-input" style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" readonly>
@@ -140,11 +143,45 @@ export class AttendancePage {
     `;
   }
 
-  _summaryCard(label, count, color) {
-    return `<div class="stat-card">
-      <div class="stat-card-label">${label}</div>
-      <div class="stat-card-value" style="color:${color}">${count}</div>
-    </div>`;
+  /** 오늘 체크 대상: 출석 예정 학생 (예정이 없는 날이면 전체) */
+  _targets() {
+    return this._scheduled?.length ? this._scheduled : (this.students || []);
+  }
+
+  /** 체크 대상 중 아직 기록이 없는 학생 */
+  _remaining() {
+    return this._targets().filter(s => !this.attendanceMap[s.id]);
+  }
+
+  _progressHtml() {
+    const s = this._calcSummary();
+    const total = this._targets().length;
+    const done = total - this._remaining().length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    const marked = s.present + s.late + s.early + s.absent;
+    const seg = (k) => marked ? (s[k] / Math.max(marked, total) * 100) : 0;
+    const legend = ['present', 'late', 'early', 'absent'].map(k => `
+      <span class="att-legend-item"><span class="att-legend-dot att-dot-${k}"></span>${t('status.' + k)} <strong>${s[k]}</strong></span>`).join('');
+    return `
+      <div class="card att-progress-card">
+        <div class="att-progress-top">
+          <div>
+            <div class="att-progress-label">${t('attendance.progressLabel')}</div>
+            <div class="att-progress-count"><strong>${done}</strong> / ${total}${t('attendance.peopleSuffix')}</div>
+          </div>
+          <div class="att-progress-pct">${pct}%</div>
+        </div>
+        <div class="att-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="${t('attendance.progressLabel')}">
+          <span class="att-seg att-dot-present" style="width:${seg('present')}%"></span><span class="att-seg att-dot-late" style="width:${seg('late')}%"></span><span class="att-seg att-dot-early" style="width:${seg('early')}%"></span><span class="att-seg att-dot-absent" style="width:${seg('absent')}%"></span>
+        </div>
+        <div class="att-legend">${legend}</div>
+      </div>`;
+  }
+
+  _fabHtml() {
+    const n = this._remaining().length;
+    if (!this.students?.length || n === 0) return '';
+    return `<button type="button" class="btn btn-primary att-fab" id="mark-remaining-btn">${icon('check', { size: 20, strokeWidth: 2.2 })}${t('attendance.markRemaining', { n })}</button>`;
   }
 
   _calcSummary() {
@@ -159,17 +196,20 @@ export class AttendancePage {
     const activeStatus = rec?.status || null;
 
     return `
-      <div class="student-card" data-student-id="${student.id}" style="${dimmed ? 'opacity:0.55;' : ''}">
-        <div class="student-number">${student.number}</div>
-        <div class="student-name">${escapeHtml(student.name)}</div>
+      <div class="student-card att-row${dimmed ? ' is-dimmed' : ''}" data-student-id="${student.id}">
+        <button type="button" class="att-name-btn" data-student-id="${student.id}"
+          aria-label="${escapeHtml(t('attendance.tapNameAria', { name: student.name }))}">
+          <span class="student-number">${student.number}</span>
+          <span class="student-name">${escapeHtml(student.name)}</span>
+        </button>
         <div class="attendance-buttons">
           ${STATUS_LIST.map(s => `
-            <button class="att-btn${activeStatus === s ? ' active' : ''}"
+            <button class="att-btn att-btn-${s}${activeStatus === s ? ' active' : ''}"
               data-status="${s}"
               data-student-id="${student.id}"
               aria-pressed="${activeStatus === s ? 'true' : 'false'}"
-              aria-label="${t('status.' + s)}">
-              ${t('status.' + s)}
+              aria-label="${t('status.' + s)}" title="${t('status.' + s)}">
+              ${t('statusShort.' + s)}
             </button>
           `).join('')}
         </div>
@@ -267,6 +307,15 @@ export class AttendancePage {
     const list = document.getElementById('student-attendance-list');
     if (list) {
       list.addEventListener('click', (e) => {
+        // 이름 누르면 출석 (이미 출석이면 그대로)
+        const nameBtn = e.target.closest('.att-name-btn');
+        if (nameBtn) {
+          const sid = nameBtn.dataset.studentId;
+          if (this.attendanceMap[sid]?.status === 'present') return;
+          const presentBtn = nameBtn.closest('.student-card')?.querySelector('.att-btn[data-status="present"]');
+          if (presentBtn) this._markAttendance(sid, 'present', presentBtn);
+          return;
+        }
         const btn = e.target.closest('.att-btn');
         if (!btn) return;
         const studentId = btn.dataset.studentId;
@@ -328,6 +377,12 @@ export class AttendancePage {
 
     // Clear all
     document.getElementById('clear-all-btn')?.addEventListener('click', () => this._clearAll());
+
+    // 남은 학생 모두 출석 (버튼은 다시 그려지므로 위임)
+    document.getElementById('att-fab-bar')?.addEventListener('click', (e) => {
+      if (e.target.closest('#mark-remaining-btn')) this._markRemaining();
+    });
+    document.body.classList.add('has-att-fab');
   }
 
   async _markAttendance(studentId, status, clickedBtn) {
@@ -453,13 +508,36 @@ export class AttendancePage {
   }
 
   _updateSummary() {
-    const summary = this._calcSummary();
-    const cards = document.querySelectorAll('.stat-card');
-    const values = [summary.present, summary.absent, summary.late, summary.early];
-    cards.forEach((card, i) => {
-      const valEl = card.querySelector('.stat-card-value');
-      if (valEl && values[i] !== undefined) valEl.textContent = values[i];
-    });
+    const p = document.getElementById('att-progress');
+    if (p) p.innerHTML = this._progressHtml();
+    const bar = document.getElementById('att-fab-bar');
+    if (bar) bar.innerHTML = this._fabHtml();
+  }
+
+  /** 체크 대상 중 기록 없는 학생을 모두 출석으로 */
+  async _markRemaining() {
+    const targets = this._remaining();
+    if (!targets.length) return;
+    const btn = document.getElementById('mark-remaining-btn');
+    if (btn) btn.disabled = true;
+    const records = targets.map(s => ({ studentId: s.id, groupId: this.groupId, date: this.date, status: 'present' }));
+    try {
+      await AttendanceDB.bulkSet(records);
+      this._noteCheckIn();
+      records.forEach(r => { this.attendanceMap[r.studentId] = { ...r, id: `${r.studentId}_${r.date}`, markedAt: new Date().toISOString() }; });
+      targets.forEach(s => {
+        const card = document.querySelector(`[data-student-id="${s.id}"].student-card`);
+        card?.querySelectorAll('.att-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.status === 'present');
+          b.setAttribute('aria-pressed', b.dataset.status === 'present' ? 'true' : 'false');
+        });
+      });
+      this._updateSummary();
+      Toast.success(t('attendance.markedRemaining', { n: targets.length }));
+    } catch (e) {
+      Toast.error(t('messages.saveFailed'));
+      if (btn) btn.disabled = false;
+    }
   }
 
   async _openAbsenceModal(student, clickedBtn) {
@@ -605,6 +683,7 @@ export class AttendancePage {
   }
 
   destroy() {
+    document.body.classList.remove('has-att-fab');
     // 출석 체크를 마치고 화면을 떠나는 시점 — 작업을 방해하지 않는 자연스러운 쉬는 지점
     if (this._checkedIn) ReviewService.maybeRequestLater();
   }

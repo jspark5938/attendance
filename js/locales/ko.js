@@ -25,6 +25,12 @@ export default {
     early:   '조퇴',
     none:    '미입력',
   },
+  statusShort: {
+    present: '출',
+    absent:  '결',
+    late:    '지',
+    early:   '조',
+  },
   date: {
     today:     '오늘',
     yesterday: '어제',
@@ -196,6 +202,13 @@ export default {
     histCount:            '({{n}}건)',
   },
   attendance: {
+    bulkActions: '일괄 처리',
+    tapNameHint: '이름을 누르면 출석으로 표시돼요',
+    tapNameAria: '{{name}} 출석',
+    progressLabel: '오늘 체크',
+    peopleSuffix: '명',
+    markRemaining: '남은 {{n}}명 모두 출석',
+    markedRemaining: '{{n}}명을 출석으로 표시했어요',
     title:       '출석 체크',
     prevDay:     '이전날',
     nextDay:     '다음날',

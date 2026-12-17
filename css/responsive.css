@@ -74,14 +74,6 @@
   .grid-3 { grid-template-columns: repeat(2, 1fr); }
   .grid-2 { grid-template-columns: 1fr; }
 
-  /* Attendance buttons: larger touch targets and readable text */
-  .att-btn {
-    min-width: 42px;
-    min-height: 38px;
-    padding: var(--space-1) var(--space-2);
-    font-size: var(--font-size-xs);
-  }
-
   /* Modal takes more vertical space */
   .modal {
     max-height: calc(95vh - var(--ad-bottom-offset, 0px));
@@ -140,17 +132,6 @@
   .grid-4 { grid-template-columns: 1fr 1fr; }
   .grid-3 { grid-template-columns: 1fr 1fr; }
 
-  .att-btn {
-    min-width: 34px;
-    min-height: 36px;
-    font-size: var(--font-size-xs);
-    padding: var(--space-1);
-  }
-
-  .attendance-buttons {
-    gap: 3px;
-  }
-
   /* 그룹 행에서 버튼을 아이콘 크기로 압축 */
   .list-item .btn-sm {
     padding: var(--space-1) var(--space-2);
@@ -204,15 +185,6 @@
     box-shadow: none;
   }
 
-  .att-btn:hover {
-    background: transparent;
-    border-color: var(--color-border);
-    color: var(--color-text-muted);
-  }
-
-  .att-btn.active {
-    /* Keep active styles even on touch */
-  }
 }
 
 /* ---- PRINT ---- */
@@ -308,14 +280,6 @@
   .card {
     min-width: 0;
     max-width: 100%;
-  }
-
-  /* Compact attendance buttons in landscape */
-  .att-btn {
-    min-width: 42px;
-    min-height: 36px;
-    padding: var(--space-1) var(--space-2);
-    font-size: var(--font-size-xs);
   }
 
   /* Stat cards: 4 columns in landscape (more horizontal space) */

@@ -286,56 +286,136 @@
   flex-shrink: 0;
 }
 
+/* 출·결·지·조 원형 버튼 (44px). 누른 상태는 상태색으로 채움 */
 .att-btn {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 0;
+  border-radius: var(--radius-chip);
   border: 1.5px solid var(--color-border);
-  background: transparent;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   font-family: var(--font-family);
   cursor: pointer;
   color: var(--color-text-muted);
-  transition: all var(--transition-fast);
-  white-space: nowrap;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
   -webkit-tap-highlight-color: transparent;
-  min-width: 40px;
-  min-height: 32px;
-  text-align: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.att-btn:active { transform: scale(0.93); }
+.att-btn:active { transform: scale(0.92); }
 
-.att-btn[data-status="present"].active,
-.att-btn[data-status="present"]:hover {
-  background: var(--color-present-light);
-  border-color: var(--color-present);
-  color: var(--color-present);
+.att-btn-present { color: var(--color-present); border-color: var(--color-present-light); }
+.att-btn-absent  { color: var(--color-absent);  border-color: var(--color-absent-light); }
+.att-btn-late    { color: var(--color-late);    border-color: var(--color-late-light); }
+.att-btn-early   { color: var(--color-early);   border-color: var(--color-early-light); }
+
+.att-btn-present.active { background: var(--color-present); border-color: var(--color-present); color: var(--color-on-strong); }
+.att-btn-absent.active  { background: var(--color-absent);  border-color: var(--color-absent);  color: var(--color-on-strong); }
+.att-btn-late.active    { background: var(--color-late);    border-color: var(--color-late);    color: var(--color-on-strong); }
+.att-btn-early.active   { background: var(--color-early);   border-color: var(--color-early);   color: var(--color-on-strong); }
+
+@media (hover: hover) {
+  .att-btn-present:not(.active):hover { background: var(--color-present-light); }
+  .att-btn-absent:not(.active):hover  { background: var(--color-absent-light); }
+  .att-btn-late:not(.active):hover    { background: var(--color-late-light); }
+  .att-btn-early:not(.active):hover   { background: var(--color-early-light); }
 }
 
-.att-btn[data-status="absent"].active,
-.att-btn[data-status="absent"]:hover {
-  background: var(--color-absent-light);
-  border-color: var(--color-absent);
-  color: var(--color-absent);
+/* 출석 체크 한 줄: [번호 이름 — 누르면 출석] [출 결 지 조] */
+.student-card.att-row {
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  gap: var(--space-2);
+}
+.student-card.att-row.is-dimmed { opacity: 0.6; }
+
+.att-name-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-btn);
+  -webkit-tap-highlight-color: transparent;
+}
+.att-name-btn:active { background: var(--color-surface-2); }
+
+.att-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin: var(--space-3) 0 0;
 }
 
-.att-btn[data-status="late"].active,
-.att-btn[data-status="late"]:hover {
-  background: var(--color-late-light);
-  border-color: var(--color-late);
-  color: var(--color-late);
+/* 진행 막대 카드 */
+.att-progress-card { padding: var(--space-4); margin-bottom: var(--space-3); }
+.att-progress-top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-3); }
+.att-progress-label { font-size: var(--font-size-xs); color: var(--color-text-muted); font-weight: var(--font-weight-semibold); }
+.att-progress-count { font-size: var(--font-size-base); color: var(--color-text-muted); }
+.att-progress-count strong { font-size: var(--font-size-2xl); color: var(--color-text); font-weight: var(--font-weight-bold); }
+.att-progress-pct { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-primary); }
+.att-progress-bar {
+  display: flex;
+  height: 10px;
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-2);
+  overflow: hidden;
 }
+.att-seg { display: block; height: 100%; transition: width var(--transition-base); }
+.att-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-3); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.att-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.att-legend-item strong { color: var(--color-text); }
+.att-legend-dot { width: 8px; height: 8px; border-radius: var(--radius-chip); }
+.att-dot-present { background: var(--color-present); }
+.att-dot-absent  { background: var(--color-absent); }
+.att-dot-late    { background: var(--color-late); }
+.att-dot-early   { background: var(--color-early); }
 
-.att-btn[data-status="early"].active,
-.att-btn[data-status="early"]:hover {
-  background: var(--color-early-light);
-  border-color: var(--color-early);
-  color: var(--color-early);
+/* 일괄 처리 (접기) */
+.att-bulk { margin-bottom: var(--space-1); }
+.att-bulk-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  list-style: none;
 }
+.att-bulk-summary::-webkit-details-marker { display: none; }
+.att-bulk-chevron { transition: transform var(--transition-fast); }
+.att-bulk[open] .att-bulk-chevron { transform: rotate(90deg); }
+
+/* 아래 고정 버튼 — 내비게이션(과 배너) 위에 붙는다 */
+.att-fab-bar {
+  position: sticky;
+  bottom: calc(var(--chrome-bottom) + var(--space-3));
+  z-index: var(--z-fab);
+  margin-top: var(--space-4);
+}
+.att-fab-bar:empty { display: none; }
+.att-fab {
+  width: 100%;
+  min-height: 52px;
+  font-size: var(--font-size-base);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+}
+body.has-att-fab #toast-container { bottom: calc(var(--chrome-bottom) + 76px); }
 
 /* =========================================
    BADGES

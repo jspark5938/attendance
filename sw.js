@@ -50,6 +50,8 @@ const SHELL_ASSETS = [
   '/js/components/sidebar.js',
   '/js/components/bottom-nav.js',
   '/js/components/onboarding.js',
+  '/js/components/icons.js',
+  '/js/components/topbar.js',
   '/js/pages/dashboard.js',
   '/js/pages/groups.js',
   '/js/pages/group-detail.js',

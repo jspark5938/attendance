@@ -25,6 +25,12 @@ export default {
     early:   '早退',
     none:    '未入力',
   },
+  statusShort: {
+    present: '出',
+    absent:  '欠',
+    late:    '遅',
+    early:   '早',
+  },
   date: {
     today:     '今日',
     yesterday: '昨日',
@@ -196,6 +202,13 @@ export default {
     histCount:            '({{n}}件)',
   },
   attendance: {
+    bulkActions: '一括処理',
+    tapNameHint: '名前をタップすると出席になります',
+    tapNameAria: '{{name}}を出席にする',
+    progressLabel: '今日のチェック',
+    peopleSuffix: '名',
+    markRemaining: '残り{{n}}名をすべて出席',
+    markedRemaining: '{{n}}名を出席にしました',
     title:          '出席確認',
     prevDay:        '前の日',
     nextDay:        '次の日',

@@ -25,6 +25,12 @@ export default {
     early:   'Early Leave',
     none:    'Not Set',
   },
+  statusShort: {
+    present: 'P',
+    absent:  'A',
+    late:    'L',
+    early:   'E',
+  },
   date: {
     today:     'Today',
     yesterday: 'Yesterday',
@@ -197,6 +203,13 @@ export default {
     histCount:            '({{n}} records)',
   },
   attendance: {
+    bulkActions: 'Bulk actions',
+    tapNameHint: 'Tap a name to mark present',
+    tapNameAria: 'Mark {{name}} present',
+    progressLabel: 'Checked today',
+    peopleSuffix: '',
+    markRemaining: 'Mark remaining {{n}} present',
+    markedRemaining: 'Marked {{n}} present',
     title:       'Attendance',
     prevDay:     'Previous Day',
     nextDay:     'Next Day',
