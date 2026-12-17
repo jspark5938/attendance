@@ -187,19 +187,19 @@ const PDF_FONT_PT   = 8;
 const PDF_MIN_PT    = 4;
 
 const PDF_COLOR = {
-  text:    '#1C1917',
-  muted:   '#57534E',
-  grid:    '#D6D3D1',
-  headBg:  '#4F46E5',
+  text:    '#1C1A17',
+  muted:   '#6B655E',
+  grid:    '#D9D2C9',
+  headBg:  '#C4470F',
   headTxt: '#FFFFFF',
-  stripe:  '#F5F5F4',
+  stripe:  '#F3EFEA',
 };
 
 const PDF_STATUS_BG = {
-  present: '#D1FAE5', // green
-  absent:  '#FEE2E2', // red
-  late:    '#FEF3C7', // amber
-  early:   '#EDE9FE', // purple
+  present: '#E3F2EA', // green
+  absent:  '#F8E5E3', // red
+  late:    '#FAEFD9', // amber
+  early:   '#EDE8FA', // purple
 };
 
 /**

@@ -54,8 +54,8 @@ export const Sidebar = {
               <span class="sidebar-group-name">${escapeHtml(g.name)}</span>
             </a>
           `).join('')}
-          ${groups.length === 0 ? `<div style="padding: 8px 12px; font-size: 13px; color: var(--color-text-muted);">${escapeHtml(t('nav.noGroupsShort'))}</div>` : ''}
-          <a href="#/groups" class="sidebar-nav-item" style="margin-top:4px; font-size:12px; color: var(--color-primary);">
+          ${groups.length === 0 ? `<div style="padding: 8px 12px; font-size: var(--font-size-sm); color: var(--color-text-muted);">${escapeHtml(t('nav.noGroupsShort'))}</div>` : ''}
+          <a href="#/groups" class="sidebar-nav-item" style="margin-top:4px; font-size:var(--font-size-xs); color: var(--color-primary);">
             ${escapeHtml(t('nav.addGroup'))}
           </a>
         </div>

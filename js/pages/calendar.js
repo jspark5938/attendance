@@ -109,7 +109,7 @@ export class CalendarPage {
     let html = `
       <div style="display:grid; grid-template-columns: repeat(7,1fr); gap:2px; text-align:center;">
         ${dayNames.map((d, i) => `
-          <div style="padding: 6px 2px; font-size: 12px; font-weight: 700; color: ${i === 0 ? 'var(--color-absent)' : i === 6 ? 'var(--color-primary)' : 'var(--color-text-muted)'};\">${d}</div>
+          <div style="padding: 6px 2px; font-size: var(--font-size-xs); font-weight: 700; color: ${i === 0 ? 'var(--color-absent)' : i === 6 ? 'var(--color-primary)' : 'var(--color-text-muted)'};\">${d}</div>
         `).join('')}
     `;
 
@@ -140,7 +140,7 @@ export class CalendarPage {
       const hasData = dayRecords.length > 0;
       const rate = totalStudents > 0 && hasData ? Math.round(presentCount / totalStudents * 100) : null;
 
-      const textColor = isToday ? 'white'
+      const textColor = isToday ? 'var(--color-on-strong)'
         : isClosed ? 'var(--color-text-muted)'
         : (isSunday || isHoliday) ? 'var(--color-absent)'
         : isSaturday ? 'var(--color-primary)'
@@ -152,7 +152,7 @@ export class CalendarPage {
           border-radius: var(--radius-sm);
           cursor: pointer;
           background: ${isToday ? 'var(--color-primary)' : isClosed ? 'var(--color-surface-2)' : 'transparent'};
-          color: ${isToday ? 'white' : textColor};
+          color: ${isToday ? 'var(--color-on-strong)' : textColor};
           transition: background var(--transition-fast);
           min-height: 60px;
           display: flex;
@@ -161,17 +161,17 @@ export class CalendarPage {
           gap: 2px;
           ${isClosed && !isToday ? 'opacity:0.7;' : ''}
         ">
-          <div style="font-size: 14px; font-weight: ${isToday ? '700' : '500'};">${dayNum}</div>
+          <div style="font-size: var(--font-size-sm); font-weight: ${isToday ? '700' : '500'};">${dayNum}</div>
           ${isClosed ? `
-            <div style="font-size:9px; font-weight:700; color:${isToday ? 'rgba(255,255,255,0.9)' : 'var(--color-text-muted)'}; background:${isToday ? 'rgba(255,255,255,0.2)' : 'var(--color-border)'}; border-radius:3px; padding:0 4px; white-space:nowrap;">${t('calendar.closed')}</div>
+            <div style="font-size:var(--font-size-xs); font-weight:700; color:${isToday ? 'var(--color-on-strong-muted)' : 'var(--color-text-muted)'}; background:${isToday ? 'var(--color-on-strong-soft)' : 'var(--color-border)'}; border-radius:3px; padding:0 4px; white-space:nowrap;">${t('calendar.closed')}</div>
           ` : hasData && totalStudents > 0 ? `
-            <div style="font-size: 10px; font-weight: 700; color: ${isToday ? 'rgba(255,255,255,0.9)' : 'var(--color-present)'};">${rate}%</div>
+            <div style="font-size: var(--font-size-xs); font-weight: 700; color: ${isToday ? 'var(--color-on-strong-muted)' : 'var(--color-present)'};">${rate}%</div>
             <div class="cal-dot-row">
-              ${presentCount > 0 ? `<div class="cal-dot" style="background:${isToday ? 'white' : 'var(--color-present)'}"></div>` : ''}
-              ${absentCount > 0 ? `<div class="cal-dot" style="background:${isToday ? 'rgba(255,255,255,0.7)' : 'var(--color-absent)'}"></div>` : ''}
+              ${presentCount > 0 ? `<div class="cal-dot" style="background:${isToday ? 'var(--color-on-strong)' : 'var(--color-present)'}"></div>` : ''}
+              ${absentCount > 0 ? `<div class="cal-dot" style="background:${isToday ? 'var(--color-on-strong-muted)' : 'var(--color-absent)'}"></div>` : ''}
             </div>
           ` : scheduledCount > 0 ? `
-            <div style="font-size:9px; line-height:1.3; color:${isToday ? 'rgba(255,255,255,0.75)' : hasUnrecordedPast ? 'var(--color-late)' : 'var(--color-text-muted)'}; white-space:nowrap;">
+            <div style="font-size:var(--font-size-xs); line-height:1.3; color:${isToday ? 'var(--color-on-strong-muted)' : hasUnrecordedPast ? 'var(--color-late)' : 'var(--color-text-muted)'}; white-space:nowrap;">
               ${t('calendar.scheduledCount', {n: scheduledCount})}${hasUnrecordedPast ? `·${t('status.none')}${unrecordedScheduled}` : ''}
             </div>
           ` : ''}
@@ -251,14 +251,14 @@ export class CalendarPage {
         <div class="list-item" id="srow-${student.id}" style="flex-wrap:wrap; gap:4px;">
           <div class="student-number">${student.number}</div>
           <div class="student-name">${escapeHtml(student.name)}</div>
-          ${isMakeup ? `<span style="font-size:10px; font-weight:600; color:var(--color-primary); background:var(--color-primary-light,#e8f4ff); border:1px solid var(--color-primary); border-radius:var(--radius-full); padding:0 6px; flex-shrink:0;">${t('calendar.makeupBadge')}</span>` : ''}
+          ${isMakeup ? `<span style="font-size:var(--font-size-xs); font-weight:600; color:var(--color-primary); background:var(--color-primary-light); border:1px solid var(--color-primary); border-radius:var(--radius-full); padding:0 6px; flex-shrink:0;">${t('calendar.makeupBadge')}</span>` : ''}
           <span style="flex:1;"></span>
           ${badge}
           ${canEdit ? `
             <button class="btn btn-ghost edit-att-btn"
               data-student-id="${student.id}"
               title="출석 수정"
-              style="font-size:12px; padding:2px 8px; color:var(--color-text-muted); border:1px solid var(--color-border); border-radius:var(--radius-full); flex-shrink:0;">
+              style="font-size:var(--font-size-xs); padding:2px 8px; color:var(--color-text-muted); border:1px solid var(--color-border); border-radius:var(--radius-full); flex-shrink:0;">
               ✎
             </button>
           ` : ''}
@@ -275,7 +275,7 @@ export class CalendarPage {
         <div class="card-header">
           <div class="card-title">${headerDate} ${headerSuffix}</div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <button id="toggle-closed-btn" class="btn btn-sm" style="${isClosed ? 'color:var(--color-absent);border:1px solid var(--color-absent);' : 'color:var(--color-text-muted);border:1px solid var(--color-border);'} background:transparent; border-radius:var(--radius-full); font-size:12px; padding:2px 10px;">
+            <button id="toggle-closed-btn" class="btn btn-sm" style="${isClosed ? 'color:var(--color-absent);border:1px solid var(--color-absent);' : 'color:var(--color-text-muted);border:1px solid var(--color-border);'} background:transparent; border-radius:var(--radius-full); font-size:var(--font-size-xs); padding:2px 10px;">
               ${isClosed ? t('calendar.closedToggleOff') : t('calendar.closedToggle')}
             </button>
             ${!isClosed ? `<a href="#/groups/${this.groupId}/attend?date=${dateStr}" class="btn btn-primary btn-sm">${t('attendance.title')}</a>` : ''}
@@ -286,7 +286,7 @@ export class CalendarPage {
 
     if (scheduledStudents.length > 0) {
       html += `
-        <div style="padding:var(--space-2) var(--space-5); font-size:11px; font-weight:700; color:var(--color-text-muted); background:var(--color-surface-2); border-bottom:1px solid var(--color-border-light);">
+        <div style="padding:var(--space-2) var(--space-5); font-size:var(--font-size-xs); font-weight:700; color:var(--color-text-muted); background:var(--color-surface-2); border-bottom:1px solid var(--color-border-light);">
           ${t('calendar.scheduledOf', {n: scheduledStudents.length})}
         </div>
       `;
@@ -296,7 +296,7 @@ export class CalendarPage {
     const unscheduledWithRecord = unscheduledStudents.filter(s => this._recordMap[`${s.id}_${dateStr}`]);
     if (unscheduledWithRecord.length > 0) {
       html += `
-        <div style="padding:var(--space-2) var(--space-5); font-size:11px; font-weight:700; color:var(--color-text-muted); background:var(--color-surface-2); border-top:1px solid var(--color-border-light); border-bottom:1px solid var(--color-border-light);">
+        <div style="padding:var(--space-2) var(--space-5); font-size:var(--font-size-xs); font-weight:700; color:var(--color-text-muted); background:var(--color-surface-2); border-top:1px solid var(--color-border-light); border-bottom:1px solid var(--color-border-light);">
           ${t('calendar.otherAttend', {n: unscheduledWithRecord.length})}
         </div>
       `;
@@ -355,51 +355,51 @@ export class CalendarPage {
               <button class="btn edit-status-btn" data-status="${s.value}"
                 style="text-align:left; display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--radius-md); border:1.5px solid ${isActive ? s.color : 'var(--color-border)'}; background:${isActive ? s.color + '18' : 'transparent'}; font-family:var(--font-family); cursor:pointer;">
                 <span style="width:10px;height:10px;border-radius:50%;background:${s.color};flex-shrink:0;"></span>
-                <span style="font-weight:600; font-size:14px; color:var(--color-text);">${t('status.' + s.value)}</span>
-                ${isActive ? '<span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--color-text-muted);">현재</span>' : ''}
+                <span style="font-weight:600; font-size:var(--font-size-sm); color:var(--color-text);">${t('status.' + s.value)}</span>
+                ${isActive ? '<span style="margin-left:auto;font-size:var(--font-size-xs);font-weight:600;color:var(--color-text-muted);">현재</span>' : ''}
               </button>`;
           }).join('')}
           ${currentStatus !== null ? `
             <button class="btn edit-status-btn" data-status="none"
               style="text-align:left; display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--radius-md); border:1.5px solid var(--color-border); background:transparent; font-family:var(--font-family); cursor:pointer;">
               <span style="width:10px;height:10px;border-radius:50%;background:var(--color-border);flex-shrink:0;"></span>
-              <span style="font-weight:600; font-size:14px; color:var(--color-text-muted);">미기록으로 변경</span>
+              <span style="font-weight:600; font-size:var(--font-size-sm); color:var(--color-text-muted);">미기록으로 변경</span>
             </button>` : ''}
         </div>
 
         <div id="absence-sub-panel" style="display:none; margin-top:8px;">
-          <div style="font-size:12px; color:var(--color-text-muted); margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--color-border-light);">결석 처리 방식 선택</div>
+          <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--color-border-light);">결석 처리 방식 선택</div>
           <div id="absence-options" style="display:flex; flex-direction:column; gap:8px;">
             <button class="btn btn-secondary absence-opt" data-type="normal"
               style="text-align:left; height:auto; padding:10px 14px; display:block;">
               <div style="font-weight:600;">${t('calendar.absenceNormalTitle')}</div>
-              <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceNormalDesc')}</div>
+              <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceNormalDesc')}</div>
             </button>
             <button class="btn btn-secondary absence-opt" data-type="makeup"
               style="text-align:left; height:auto; padding:10px 14px; display:block;">
               <div style="font-weight:600;">${t('calendar.absenceMakeupTitle')}</div>
-              <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceMakeupDesc')}</div>
+              <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceMakeupDesc')}</div>
             </button>
             <button class="btn btn-secondary absence-opt" data-type="extend"
               ${hasPeriod ? '' : 'disabled'}
               style="text-align:left; height:auto; padding:10px 14px; display:block; ${hasPeriod ? '' : 'opacity:0.4; cursor:not-allowed;'}">
-              <div style="font-weight:600;">${t('calendar.absenceExtendTitle')} <span style="font-size:11px; font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceExtendPeriod')}</span></div>
-              <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">
+              <div style="font-weight:600;">${t('calendar.absenceExtendTitle')} <span style="font-size:var(--font-size-xs); font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceExtendPeriod')}</span></div>
+              <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">
                 ${hasPeriod ? t('calendar.absenceExtendDesc', { endDate: contract.endDate }) : t('calendar.absenceExtendNone')}
               </div>
             </button>
             <button class="btn btn-secondary absence-opt" data-type="no_deduct"
               ${hasCount ? '' : 'disabled'}
               style="text-align:left; height:auto; padding:10px 14px; display:block; ${hasCount ? '' : 'opacity:0.4; cursor:not-allowed;'}">
-              <div style="font-weight:600;">${t('calendar.absenceNoDeductTitle')} <span style="font-size:11px; font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceNoDeductCount')}</span></div>
-              <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">
+              <div style="font-weight:600;">${t('calendar.absenceNoDeductTitle')} <span style="font-size:var(--font-size-xs); font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceNoDeductCount')}</span></div>
+              <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">
                 ${hasCount ? t('calendar.absenceNoDeductDesc') : t('calendar.absenceNoDeductNone')}
               </div>
             </button>
           </div>
 
           <div id="makeup-date-panel" style="display:none; padding:12px; background:var(--color-surface-2); border-radius:var(--radius-md); border:1px solid var(--color-border); margin-top:8px;">
-            <div style="font-size:13px; font-weight:600; margin-bottom:8px;">${t('calendar.makeupDateTitle')}</div>
+            <div style="font-size:var(--font-size-sm); font-weight:600; margin-bottom:8px;">${t('calendar.makeupDateTitle')}</div>
             <input type="date" id="makeup-date-input" class="form-input" style="width:100%; margin-bottom:8px;" min="${dateStr}">
             <div style="display:flex; gap:8px;">
               <button class="btn btn-primary btn-sm" id="makeup-confirm-btn" style="flex:1;">${t('common.confirm')}</button>
@@ -492,7 +492,7 @@ export class CalendarPage {
 
     const body = `
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <div style="font-size:13px; color:var(--color-text-muted); padding-bottom:4px;">
+        <div style="font-size:var(--font-size-sm); color:var(--color-text-muted); padding-bottom:4px;">
           <strong>${escapeHtml(student.name)}</strong> · ${dateStr}
         </div>
 
@@ -500,20 +500,20 @@ export class CalendarPage {
           <button class="btn btn-secondary absence-opt" data-type="normal"
             style="text-align:left; height:auto; padding:10px 14px; display:block;">
             <div style="font-weight:600;">${t('calendar.absenceNormalTitle')}</div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceNormalDesc')}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceNormalDesc')}</div>
           </button>
 
           <button class="btn btn-secondary absence-opt" data-type="makeup"
             style="text-align:left; height:auto; padding:10px 14px; display:block;">
             <div style="font-weight:600;">${t('calendar.absenceMakeupTitle')}</div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceMakeupDesc')}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceMakeupDesc')}</div>
           </button>
 
           <button class="btn btn-secondary absence-opt" data-type="extend"
             ${hasPeriod ? '' : 'disabled'}
             style="text-align:left; height:auto; padding:10px 14px; display:block; ${hasPeriod ? '' : 'opacity:0.4; cursor:not-allowed;'}">
-            <div style="font-weight:600;">${t('calendar.absenceExtendTitle')} <span style="font-size:11px; font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceExtendPeriod')}</span></div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">
+            <div style="font-weight:600;">${t('calendar.absenceExtendTitle')} <span style="font-size:var(--font-size-xs); font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceExtendPeriod')}</span></div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">
               ${hasPeriod ? t('calendar.absenceExtendDesc', {endDate: contract.endDate}) : t('calendar.absenceExtendNone')}
             </div>
           </button>
@@ -521,15 +521,15 @@ export class CalendarPage {
           <button class="btn btn-secondary absence-opt" data-type="no_deduct"
             ${hasCount ? '' : 'disabled'}
             style="text-align:left; height:auto; padding:10px 14px; display:block; ${hasCount ? '' : 'opacity:0.4; cursor:not-allowed;'}">
-            <div style="font-weight:600;">${t('calendar.absenceNoDeductTitle')} <span style="font-size:11px; font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceNoDeductCount')}</span></div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">
+            <div style="font-weight:600;">${t('calendar.absenceNoDeductTitle')} <span style="font-size:var(--font-size-xs); font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceNoDeductCount')}</span></div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">
               ${hasCount ? t('calendar.absenceNoDeductDesc') : t('calendar.absenceNoDeductNone')}
             </div>
           </button>
         </div>
 
         <div id="makeup-date-panel" style="display:none; padding:12px; background:var(--color-surface-2); border-radius:var(--radius-md); border:1px solid var(--color-border);">
-          <div style="font-size:13px; font-weight:600; margin-bottom:8px;">${t('calendar.makeupDateTitle')}</div>
+          <div style="font-size:var(--font-size-sm); font-weight:600; margin-bottom:8px;">${t('calendar.makeupDateTitle')}</div>
           <input type="date" id="makeup-date-input" class="form-input" style="width:100%; margin-bottom:8px;" min="${dateStr}">
           <div style="display:flex; gap:8px;">
             <button class="btn btn-primary btn-sm" id="makeup-confirm-btn" style="flex:1;">${t('common.confirm')}</button>

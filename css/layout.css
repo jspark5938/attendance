@@ -9,7 +9,7 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: var(--font-size-base);
   -webkit-text-size-adjust: 100%;
   /* clip: sticky를 깨뜨리지 않으면서 가로 overflow 차단 */
   overflow-x: clip;
@@ -309,7 +309,7 @@ body {
 }
 
 .bottom-nav-label {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   line-height: 1;
   white-space: nowrap;
 }
@@ -340,7 +340,7 @@ body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--color-overlay);
   z-index: var(--z-modal-backdrop);
   display: flex;
   align-items: center;
@@ -395,7 +395,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: var(--font-size-base);
   line-height: 1;
   transition: background var(--transition-fast);
   flex-shrink: 0;

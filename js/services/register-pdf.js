@@ -19,11 +19,11 @@ const COL_SUM = 6.5;     // 출석·지각·조퇴·결석
 const COL_RATE = 11;
 
 const COLOR = {
-  text: '#1C1917', muted: '#57534E', grid: '#D6D3D1',
-  head: '#D97757', headWeekend: '#B85C3E', headTxt: '#FFFFFF',
-  off: '#F5F5F4', closed: '#D6D3D1', total: '#F5F5F4',
+  text: '#1C1A17', muted: '#6B655E', grid: '#D9D2C9',
+  head: '#C4470F', headWeekend: '#A63B0B', headTxt: '#FFFFFF',
+  off: '#F3EFEA', closed: '#D9D2C9', total: '#F3EFEA',
 };
-const STATUS_BG = { present: '#D1FAE5', absent: '#FEE2E2', late: '#FEF3C7', early: '#EDE9FE' };
+const STATUS_BG = { present: '#E3F2EA', absent: '#F8E5E3', late: '#FAEFD9', early: '#EDE8FA' };
 
 export const REGISTER_PDF_PAGE = { width: PAGE_W, height: PAGE_H };
 

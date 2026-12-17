@@ -60,10 +60,10 @@ export class PremiumPage {
 
   _hero() {
     return `
-      <div style="text-align:center; padding:var(--space-8) var(--space-4); background:linear-gradient(135deg, var(--color-primary), #B85C3E); border-radius:var(--radius-xl); color:white; margin-bottom:var(--space-5);">
+      <div style="text-align:center; padding:var(--space-8) var(--space-4); background:linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); border-radius:var(--radius-xl); color:var(--color-on-primary); margin-bottom:var(--space-5);">
         <div style="font-size:48px; margin-bottom:var(--space-3);">★</div>
-        <div style="font-size:24px; font-weight:700; margin-bottom:var(--space-2);">${t('subscription.heroTitle')}</div>
-        <div style="opacity:0.85; font-size:15px;">${t('subscription.heroDesc')}</div>
+        <div style="font-size:var(--font-size-lg); font-weight:700; margin-bottom:var(--space-2);">${t('subscription.heroTitle')}</div>
+        <div style="opacity:0.85; font-size:var(--font-size-base);">${t('subscription.heroDesc')}</div>
       </div>
     `;
   }
@@ -80,12 +80,12 @@ export class PremiumPage {
         <div class="card-body" style="display:flex; flex-direction:column; gap:var(--space-4);">
           ${items.map(f => `
             <div style="display:flex; align-items:flex-start; gap:var(--space-3);">
-              <div style="font-size:24px; flex-shrink:0; width:36px; text-align:center;">${f.icon}</div>
+              <div style="font-size:var(--font-size-lg); flex-shrink:0; width:36px; text-align:center;">${f.icon}</div>
               <div>
                 <div style="font-weight:600; margin-bottom:2px;">${f.title}</div>
-                <div style="font-size:13px; color:var(--color-text-muted);">${f.desc}</div>
+                <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${f.desc}</div>
               </div>
-              <div style="margin-left:auto; color:${f.soon ? 'var(--color-text-muted)' : 'var(--color-present)'}; font-size:18px;">${f.soon ? '…' : '✓'}</div>
+              <div style="margin-left:auto; color:${f.soon ? 'var(--color-text-muted)' : 'var(--color-present)'}; font-size:var(--font-size-base);">${f.soon ? '…' : '✓'}</div>
             </div>
           `).join('')}
         </div>
@@ -96,16 +96,16 @@ export class PremiumPage {
   _cta() {
     if (!AuthService.currentUser()) {
       return `
-        <div style="text-align:center; font-size:14px; color:var(--color-text-muted); margin-bottom:var(--space-3);">${t('subscription.loginRequired')}</div>
+        <div style="text-align:center; font-size:var(--font-size-sm); color:var(--color-text-muted); margin-bottom:var(--space-3);">${t('subscription.loginRequired')}</div>
         <button class="btn btn-primary btn-lg btn-full" id="sub-login-btn">${t('subscription.loginBtn')}</button>
       `;
     }
     if (!BillingService.isSupported()) {
       return `
         <div class="card" style="margin-bottom:var(--space-3);">
-          <div class="card-body" style="font-size:14px; line-height:1.7;">${t('subscription.webOnlyApp')}</div>
+          <div class="card-body" style="font-size:var(--font-size-sm); line-height:1.7;">${t('subscription.webOnlyApp')}</div>
         </div>
-        <div style="display:flex; justify-content:center; gap:var(--space-4); font-size:13px; color:var(--color-text-muted); margin-bottom:var(--space-3);">
+        <div style="display:flex; justify-content:center; gap:var(--space-4); font-size:var(--font-size-sm); color:var(--color-text-muted); margin-bottom:var(--space-3);">
           <span>${t('subscription.monthly')} ${SUBSCRIPTION_PRICES.monthly}${t('subscription.perMonth')}</span>
           <span>${t('subscription.yearly')} ${SUBSCRIPTION_PRICES.yearly}${t('subscription.perYear')}</span>
         </div>
@@ -121,7 +121,7 @@ export class PremiumPage {
         <button class="btn btn-premium btn-lg btn-full" id="sub-buy-btn">${t('subscription.subscribeBtn')}</button>
         <button class="btn btn-outline btn-lg btn-full" id="sub-restore-btn">${t('subscription.restoreBtn')}</button>
       </div>
-      <div style="text-align:center; margin-top:var(--space-4); font-size:12px; color:var(--color-text-muted);">${t('subscription.cancelAnytime')}</div>
+      <div style="text-align:center; margin-top:var(--space-4); font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('subscription.cancelAnytime')}</div>
     `;
   }
 
@@ -130,12 +130,12 @@ export class PremiumPage {
     const per = id === 'yearly' ? t('subscription.perYear') : t('subscription.perMonth');
     return `
       <button type="button" class="card sub-plan" data-plan="${id}"
-        style="display:flex; align-items:center; justify-content:space-between; padding:var(--space-4); text-align:left; cursor:pointer; background:var(--color-surface, #fff); border:2px solid ${selected ? 'var(--color-primary)' : 'var(--color-border, #E7E5E4)'}; border-radius:var(--radius-lg); font:inherit; color:inherit;">
+        style="display:flex; align-items:center; justify-content:space-between; padding:var(--space-4); text-align:left; cursor:pointer; background:var(--color-surface); border:2px solid ${selected ? 'var(--color-primary)' : 'var(--color-border)'}; border-radius:var(--radius-lg); font:inherit; color:inherit;">
         <span style="display:flex; align-items:center; gap:var(--space-2);">
           <span style="font-weight:700;">${t(`subscription.${id}`)}</span>
-          ${id === 'yearly' ? `<span style="font-size:11px; font-weight:700; color:white; background:var(--color-primary); border-radius:999px; padding:2px 8px;">${t('subscription.yearlyBadge')}</span>` : ''}
+          ${id === 'yearly' ? `<span style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-on-primary); background:var(--color-primary); border-radius:999px; padding:2px 8px;">${t('subscription.yearlyBadge')}</span>` : ''}
         </span>
-        <span><span data-price="${id}" style="font-weight:700;">${SUBSCRIPTION_PRICES[id]}</span><span style="font-size:13px; color:var(--color-text-muted);">${per}</span></span>
+        <span><span data-price="${id}" style="font-weight:700;">${SUBSCRIPTION_PRICES[id]}</span><span style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${per}</span></span>
       </button>
     `;
   }
@@ -149,7 +149,7 @@ export class PremiumPage {
       <div class="page-body" style="max-width:520px; margin:0 auto;">
         <div class="card">
           <div class="card-body" style="display:flex; flex-direction:column; gap:var(--space-3);">
-            <div style="font-size:20px; font-weight:700;">★ ${t('subscription.activeTitle')}</div>
+            <div style="font-size:var(--font-size-lg); font-weight:700;">★ ${t('subscription.activeTitle')}</div>
             <div style="display:flex; justify-content:space-between;">
               <span style="color:var(--color-text-muted);">${t('subscription.currentPlan')}</span>
               <span style="font-weight:600;">${t(`subscription.${plan}`)}</span>
@@ -183,7 +183,7 @@ export class PremiumPage {
         this._selected = el.dataset.plan;
         document.querySelectorAll('.sub-plan').forEach(c => {
           c.style.borderColor = c.dataset.plan === this._selected
-            ? 'var(--color-primary)' : 'var(--color-border, #E7E5E4)';
+            ? 'var(--color-primary)' : 'var(--color-border)';
         });
       });
     });

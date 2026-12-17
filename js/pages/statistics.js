@@ -15,6 +15,7 @@ import store from '../state/store.js';
 import { escapeHtml } from '../utils/dom.js';
 import { todayStr, shiftMonth, formatYearMonth, getDaysInMonth, formatDate } from '../utils/date.js';
 import { t, getMessages } from '../utils/i18n.js';
+import { cssVar, withAlpha } from '../utils/theme.js';
 
 export class StatisticsPage {
   constructor(params) {
@@ -177,8 +178,8 @@ export class StatisticsPage {
       data: {
         labels,
         datasets: [
-          { label: t('statistics.colPresent'), data: presentData, backgroundColor: 'rgba(16,185,129,0.7)', borderRadius: 3 },
-          { label: t('statistics.colAbsent'),  data: absentData,  backgroundColor: 'rgba(239,68,68,0.7)',  borderRadius: 3 },
+          { label: t('statistics.colPresent'), data: presentData, backgroundColor: cssVar('--chart-present', '#18794A'), borderRadius: 4 },
+          { label: t('statistics.colAbsent'),  data: absentData,  backgroundColor: cssVar('--chart-absent', '#E0857C'),  borderRadius: 4 },
         ],
       },
       options: {
@@ -253,9 +254,9 @@ export class StatisticsPage {
   _advHeader(ref) {
     return `
       <div style="display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-3);">
-        <div style="font-size:18px; font-weight:700;">${t('advStats.title')}</div>
-        <span style="font-size:11px; font-weight:700; color:white; background:var(--color-primary); border-radius:999px; padding:2px 8px;">${t('advStats.badge')}</span>
-        ${ref ? `<span style="margin-left:auto; font-size:12px; color:var(--color-text-muted);">${t('advStats.basis', { date: formatDate(ref, { monthDay: true }) })}</span>` : ''}
+        <div style="font-size:var(--font-size-base); font-weight:700;">${t('advStats.title')}</div>
+        <span style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-on-primary); background:var(--color-primary); border-radius:999px; padding:2px 8px;">${t('advStats.badge')}</span>
+        ${ref ? `<span style="margin-left:auto; font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('advStats.basis', { date: formatDate(ref, { monthDay: true }) })}</span>` : ''}
       </div>
     `;
   }
@@ -264,13 +265,13 @@ export class StatisticsPage {
     return `
       <div class="card-header" style="flex-direction:column; align-items:flex-start; gap:2px;">
         <div class="card-title">${title}</div>
-        ${desc ? `<div style="font-size:12px; color:var(--color-text-muted); font-weight:400;">${desc}</div>` : ''}
+        ${desc ? `<div style="font-size:var(--font-size-xs); color:var(--color-text-muted); font-weight:400;">${desc}</div>` : ''}
       </div>
     `;
   }
 
   _chip(text, color) {
-    return `<span style="display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--color-surface-2); color:${color}; white-space:nowrap;">${text}</span>`;
+    return `<span style="display:inline-block; font-size:var(--font-size-xs); font-weight:600; padding:2px 8px; border-radius:999px; background:var(--color-surface-2); color:${color}; white-space:nowrap;">${text}</span>`;
   }
 
   _riskCard(list) {
@@ -286,7 +287,7 @@ export class StatisticsPage {
         <div class="list-item" style="flex-wrap:wrap; gap:var(--space-2);">
           <div style="flex:1; min-width:120px;">
             <div style="font-weight:600;">${escapeHtml(r.student.name)}</div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:1px;">${last}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:1px;">${last}</div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:flex-end;">${chips.join('')}</div>
         </div>
@@ -299,7 +300,7 @@ export class StatisticsPage {
       <div class="card" style="margin-bottom:var(--space-4);">
         ${this._cardHead(t('advStats.riskTitle'), t('advStats.riskDesc'))}
         ${list.length ? rows : `<div class="card-body" style="color:var(--color-text-muted); text-align:center;">${t('advStats.riskNone')}</div>`}
-        <div style="padding:var(--space-3) var(--space-4); font-size:11px; color:var(--color-text-muted); border-top:1px solid var(--color-border-light);">${rule}</div>
+        <div style="padding:var(--space-3) var(--space-4); font-size:var(--font-size-xs); color:var(--color-text-muted); border-top:1px solid var(--color-border-light);">${rule}</div>
       </div>
     `;
   }
@@ -317,7 +318,7 @@ export class StatisticsPage {
     }
     const table = trend.map(m => `
       <div style="flex:1; min-width:44px; text-align:center;">
-        <div style="font-size:11px; color:var(--color-text-muted);">${this._monthLabel(m.yearMonth)}</div>
+        <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${this._monthLabel(m.yearMonth)}</div>
         <div style="font-weight:700;">${m.rate === null ? '—' : m.rate + '%'}</div>
       </div>
     `).join('');
@@ -325,7 +326,7 @@ export class StatisticsPage {
       <div class="card" style="margin-bottom:var(--space-4);">
         ${this._cardHead(t('advStats.trendTitle'), t('advStats.trendDesc'))}
         <div class="card-body">
-          <div style="font-size:14px; margin-bottom:var(--space-3);">${change}</div>
+          <div style="font-size:var(--font-size-sm); margin-bottom:var(--space-3);">${change}</div>
           <canvas id="adv-trend-chart" height="110"></canvas>
           <div style="display:flex; gap:4px; margin-top:var(--space-3);">${table}</div>
         </div>
@@ -351,8 +352,8 @@ export class StatisticsPage {
         datasets: [{
           label: t('statistics.colRate'),
           data: trend.map(m => m.rate),
-          borderColor: '#D97757',
-          backgroundColor: 'rgba(217,119,87,0.12)',
+          borderColor: cssVar('--color-primary', '#C4470F'),
+          backgroundColor: withAlpha(cssVar('--color-primary', '#C4470F'), 0.12),
           fill: true,
           tension: 0.3,
           spanGaps: true,
@@ -385,7 +386,7 @@ export class StatisticsPage {
       <div style="flex:1; background:var(--color-surface-2); border-radius:4px; height:8px; overflow:hidden;">
         <div style="width:${pct}%; height:100%; background:${color}; border-radius:4px;"></div>
       </div>
-      <span style="font-size:12px; min-width:34px; text-align:right;">${pct}%</span>
+      <span style="font-size:var(--font-size-xs); min-width:34px; text-align:right;">${pct}%</span>
     `;
     const rows = shown.map(d => `
       <div style="display:flex; align-items:center; gap:var(--space-3); padding:6px 0;">
@@ -400,8 +401,8 @@ export class StatisticsPage {
       <div class="card" style="margin-bottom:var(--space-4);">
         ${this._cardHead(t('advStats.weekdayTitle'), t('advStats.weekdayDesc'))}
         <div class="card-body">
-          ${worst.absentRate > 0 ? `<div style="font-size:14px; margin-bottom:var(--space-3);">${t('advStats.weekdayWorst', { day: names[worst.weekday], n: worst.absentRate })}</div>` : ''}
-          <div style="display:flex; gap:var(--space-4); font-size:12px; color:var(--color-text-muted); margin-bottom:var(--space-2);">
+          ${worst.absentRate > 0 ? `<div style="font-size:var(--font-size-sm); margin-bottom:var(--space-3);">${t('advStats.weekdayWorst', { day: names[worst.weekday], n: worst.absentRate })}</div>` : ''}
+          <div style="display:flex; gap:var(--space-4); font-size:var(--font-size-xs); color:var(--color-text-muted); margin-bottom:var(--space-2);">
             <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:var(--color-absent);"></span> ${t('advStats.weekdayAbsent')}</span>
             <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:var(--color-late);"></span> ${t('advStats.weekdayLate')}</span>
           </div>
@@ -426,20 +427,20 @@ export class StatisticsPage {
       [t('advStats.followNormal'),   f.normal,                   'var(--color-text)'],
     ].map(([label, n, color]) => `
       <div style="background:var(--color-surface-2); border-radius:var(--radius-md); padding:var(--space-2) var(--space-3);">
-        <div style="font-size:11px; color:var(--color-text-muted);">${label}</div>
-        <div style="font-size:18px; font-weight:700; color:${n ? color : 'var(--color-text-muted)'};">${n}</div>
+        <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${label}</div>
+        <div style="font-size:var(--font-size-base); font-weight:700; color:${n ? color : 'var(--color-text-muted)'};">${n}</div>
       </div>
     `).join('');
     const todo = f.makeupUnscheduled.map(x => `
       <div class="list-item">
         <div style="flex:1; font-weight:600;">${escapeHtml(x.student.name)}</div>
-        <div style="font-size:12px; color:var(--color-text-muted);">${t('advStats.followTodoItem', { date: formatDate(x.date, { monthDay: true }) })}</div>
+        <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('advStats.followTodoItem', { date: formatDate(x.date, { monthDay: true }) })}</div>
       </div>
     `).join('');
     const upcoming = f.makeupUpcoming.map(x => `
       <div class="list-item">
         <div style="flex:1; font-weight:600;">${escapeHtml(x.student.name)}</div>
-        <div style="font-size:12px; color:var(--color-text-muted);">${t('advStats.followUpcomingItem', { date: formatDate(x.makeupDate, { monthDay: true }) })}</div>
+        <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('advStats.followUpcomingItem', { date: formatDate(x.makeupDate, { monthDay: true }) })}</div>
       </div>
     `).join('');
     return `
@@ -448,8 +449,8 @@ export class StatisticsPage {
         <div class="card-body">
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--space-2);">${stats}</div>
         </div>
-        ${todo ? `<div style="padding:var(--space-2) var(--space-4) 0; font-size:13px; font-weight:700; color:var(--color-absent);">${t('advStats.followTodoTitle')}</div>${todo}` : ''}
-        ${upcoming ? `<div style="padding:var(--space-2) var(--space-4) 0; font-size:13px; font-weight:700; color:var(--color-primary);">${t('advStats.followUpcomingTitle')}</div>${upcoming}` : ''}
+        ${todo ? `<div style="padding:var(--space-2) var(--space-4) 0; font-size:var(--font-size-sm); font-weight:700; color:var(--color-absent);">${t('advStats.followTodoTitle')}</div>${todo}` : ''}
+        ${upcoming ? `<div style="padding:var(--space-2) var(--space-4) 0; font-size:var(--font-size-sm); font-weight:700; color:var(--color-primary);">${t('advStats.followUpcomingTitle')}</div>${upcoming}` : ''}
       </div>
     `;
   }
@@ -459,8 +460,8 @@ export class StatisticsPage {
       <div style="display:flex; gap:var(--space-3); align-items:flex-start; text-align:left;">
         <div style="color:var(--color-primary); font-weight:700;">✓</div>
         <div>
-          <div style="font-weight:600; font-size:14px;">${t(`advStats.lockF${i}`)}</div>
-          <div style="font-size:12px; color:var(--color-text-muted);">${t(`advStats.lockF${i}Desc`)}</div>
+          <div style="font-weight:600; font-size:var(--font-size-sm);">${t(`advStats.lockF${i}`)}</div>
+          <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t(`advStats.lockF${i}Desc`)}</div>
         </div>
       </div>
     `).join('');
@@ -473,8 +474,8 @@ export class StatisticsPage {
         <div aria-hidden="true" style="display:flex; align-items:flex-end; gap:8px; height:90px; padding:var(--space-4) var(--space-5) 0; filter:blur(3px);">${preview}</div>
         <div class="card-body" style="text-align:center; display:flex; flex-direction:column; gap:var(--space-3); align-items:center;">
           <div style="font-size:32px;" aria-hidden="true">🔒</div>
-          <div style="font-size:17px; font-weight:700;">${t('advStats.lockTitle')}</div>
-          <div style="font-size:13px; color:var(--color-text-muted);">${t('advStats.lockDesc')}</div>
+          <div style="font-size:var(--font-size-base); font-weight:700;">${t('advStats.lockTitle')}</div>
+          <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('advStats.lockDesc')}</div>
           <div style="display:flex; flex-direction:column; gap:var(--space-3); width:100%; max-width:360px; margin:var(--space-2) 0;">${features}</div>
           <a href="#/premium" class="btn btn-premium btn-lg" style="width:100%; max-width:360px;">${t('advStats.lockCta')}</a>
         </div>

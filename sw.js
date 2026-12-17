@@ -7,7 +7,7 @@
  * CDN 파일: cache-first (버전 고정 URL).
  */
 
-const CACHE_NAME = 'attendance-app-v15';
+const CACHE_NAME = 'attendance-app-v16';
 
 const SHELL_ASSETS = [
   '/',
@@ -65,6 +65,11 @@ const SHELL_ASSETS = [
   '/js/utils/dom.js',
   '/js/utils/i18n.js',
   '/js/utils/holidays.js',
+  '/js/utils/theme.js',
+  '/assets/fonts/Pretendard-Regular.subset.woff2',
+  '/assets/fonts/Pretendard-Medium.subset.woff2',
+  '/assets/fonts/Pretendard-SemiBold.subset.woff2',
+  '/assets/fonts/Pretendard-Bold.subset.woff2',
   '/js/locales/ko.js',
   '/js/locales/en.js',
   '/js/locales/ja.js',

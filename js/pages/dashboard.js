@@ -91,7 +91,7 @@ export class DashboardPage {
           <div class="card" style="margin-bottom: var(--space-5);">
             <div class="card-header">
               <div class="card-title">${t('dashboard.todayStatus')}</div>
-              <a href="#/groups" class="btn btn-ghost btn-sm" style="font-size:12px;">${t('dashboard.manageAll')}</a>
+              <a href="#/groups" class="btn btn-ghost btn-sm" style="font-size:var(--font-size-xs);">${t('dashboard.manageAll')}</a>
             </div>
             <div>
               ${groupStats.map(gs => this._groupRow(gs)).join('')}
@@ -165,8 +165,8 @@ export class DashboardPage {
   _expiringCard(list) {
     const rows = list.map(({ student, group, contract, type, daysLeft, remaining }) => {
       const typeBadge = type === 'period'
-        ? `<span style="font-size:11px; font-weight:600; padding:2px 6px; border-radius:4px; background:var(--color-primary-light); color:var(--color-primary);">${t('dashboard.periodBadge')}</span>`
-        : `<span style="font-size:11px; font-weight:600; padding:2px 6px; border-radius:4px; background:#fef3c7; color:#92400e;">${t('dashboard.countBadge')}</span>`;
+        ? `<span style="font-size:var(--font-size-xs); font-weight:600; padding:2px 6px; border-radius:4px; background:var(--color-primary-light); color:var(--color-primary);">${t('dashboard.periodBadge')}</span>`
+        : `<span style="font-size:var(--font-size-xs); font-weight:600; padding:2px 6px; border-radius:4px; background:var(--color-late-light); color:var(--color-late);">${t('dashboard.countBadge')}</span>`;
       const statusColor = type === 'period'
         ? (daysLeft <= 3 ? 'var(--color-absent)' : 'var(--color-late)')
         : (remaining <= 0 ? 'var(--color-absent)' : 'var(--color-late)');
@@ -178,12 +178,12 @@ export class DashboardPage {
         <div class="list-item">
           <span style="width:8px;height:8px;border-radius:50%;background:${escapeHtml(group.color)};flex-shrink:0;"></span>
           <div style="flex:1; min-width:0;">
-            <div style="font-weight:600; font-size:14px;">${escapeHtml(student.name)}</div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:1px;">${escapeHtml(group.name)}</div>
+            <div style="font-weight:600; font-size:var(--font-size-sm);">${escapeHtml(student.name)}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:1px;">${escapeHtml(group.name)}</div>
           </div>
           ${typeBadge}
-          <div style="font-size:13px; font-weight:700; color:${statusColor}; flex-shrink:0;">${statusText}</div>
-          <a href="#/groups/${group.id}" class="btn btn-ghost btn-sm" style="flex-shrink:0; font-size:12px;">${t('dashboard.manage')}</a>
+          <div style="font-size:var(--font-size-sm); font-weight:700; color:${statusColor}; flex-shrink:0;">${statusText}</div>
+          <a href="#/groups/${group.id}" class="btn btn-ghost btn-sm" style="flex-shrink:0; font-size:var(--font-size-xs);">${t('dashboard.manage')}</a>
         </div>`;
     }).join('');
 
@@ -191,9 +191,9 @@ export class DashboardPage {
       <div class="card" style="margin-bottom: var(--space-5); border: 1.5px solid var(--color-late);">
         <div class="card-header">
           <div class="card-title" style="color:var(--color-late);">${t('dashboard.contractExpiry')}
-            <span style="font-size:12px; font-weight:600; background:var(--color-late); color:white; border-radius:10px; padding:1px 8px; margin-left:6px;">${list.length}</span>
+            <span style="font-size:var(--font-size-xs); font-weight:600; background:var(--color-late); color:var(--color-on-primary); border-radius:10px; padding:1px 8px; margin-left:6px;">${list.length}</span>
           </div>
-          <a href="#/settings" class="btn btn-ghost btn-sm" style="font-size:12px;">${t('dashboard.criteriaSettings')}</a>
+          <a href="#/settings" class="btn btn-ghost btn-sm" style="font-size:var(--font-size-xs);">${t('dashboard.criteriaSettings')}</a>
         </div>
         <div>${rows}</div>
       </div>`;
@@ -233,8 +233,8 @@ export class DashboardPage {
           </div>
         </div>
         <div style="text-align:right; flex-shrink:0;">
-          <div style="font-size: 18px; font-weight: 700; color: var(--color-present);">${rate}%</div>
-          <div style="font-size: 12px; color: var(--color-text-muted);">${t('dashboard.studentCount', { n: students })}</div>
+          <div style="font-size: var(--font-size-base); font-weight: 700; color: var(--color-present);">${rate}%</div>
+          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted);">${t('dashboard.studentCount', { n: students })}</div>
         </div>
         <a href="#/groups/${group.id}/attend" class="btn btn-primary btn-sm" style="flex-shrink:0;">${t('dashboard.attendCheck')}</a>
       </div>

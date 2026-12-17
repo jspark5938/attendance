@@ -45,7 +45,7 @@ export class GroupPickerPage {
                 <div class="group-card-header">
                   <span class="group-card-color-dot" style="background:${escapeHtml(g.color)}"></span>
                   <span class="group-card-name">${escapeHtml(g.name)}</span>
-                  <span style="font-size:20px;">${icon}</span>
+                  <span style="font-size:var(--font-size-lg);">${icon}</span>
                 </div>
                 ${g.description ? `<div class="group-card-desc">${escapeHtml(g.description)}</div>` : ''}
               </a>

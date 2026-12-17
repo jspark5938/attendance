@@ -50,12 +50,12 @@ export class ExportPage {
             <button class="btn btn-secondary" id="export-pdf-btn">${t('export.pdfBtn')}</button>
           </div>
           ${AdsService.isRewardedAvailable() ? `
-          <div style="font-size:13px; color:var(--color-text-muted); margin-top:var(--space-3);">
+          <div style="font-size:var(--font-size-sm); color:var(--color-text-muted); margin-top:var(--space-3);">
             ▶ ${t('export.adNotice')}
           </div>` : ''}
         </div>
       </div>
-      <div style="font-size:13px; color:var(--color-text-muted); margin-top:var(--space-3);">
+      <div style="font-size:var(--font-size-sm); color:var(--color-text-muted); margin-top:var(--space-3);">
         ${t('export.csvNote')}<br>
         ${t('export.pdfNote')}
       </div>
@@ -68,7 +68,7 @@ export class ExportPage {
   _registerHeader() {
     return `
       <div style="display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-3);">
-        <div style="font-size:17px; font-weight:700;">${t('export.registerSectionTitle')}</div>
+        <div style="font-size:var(--font-size-base); font-weight:700;">${t('export.registerSectionTitle')}</div>
         <span class="badge badge-premium">${t('advStats.badge')}</span>
       </div>`;
   }
@@ -78,7 +78,7 @@ export class ExportPage {
     return this._registerHeader() + `
       <div class="card">
         <div class="card-body">
-          <div style="font-size:13px; color:var(--color-text-muted); margin-bottom:var(--space-3);">
+          <div style="font-size:var(--font-size-sm); color:var(--color-text-muted); margin-bottom:var(--space-3);">
             ${t('export.registerDesc', { month: '<strong id="register-month-label">' + formatYearMonth(this.yearMonth) + '</strong>' })}
           </div>
           <div style="display:flex; gap: var(--space-2); flex-wrap:wrap;">
@@ -95,8 +95,8 @@ export class ExportPage {
       <div style="display:flex; gap:var(--space-3); align-items:flex-start; text-align:left;">
         <div style="color:var(--color-primary); font-weight:700;">✓</div>
         <div>
-          <div style="font-weight:600; font-size:14px;">${t(`export.registerLockF${i}`)}</div>
-          <div style="font-size:12px; color:var(--color-text-muted);">${t(`export.registerLockF${i}Desc`)}</div>
+          <div style="font-weight:600; font-size:var(--font-size-sm);">${t(`export.registerLockF${i}`)}</div>
+          <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t(`export.registerLockF${i}Desc`)}</div>
         </div>
       </div>`).join('');
     // 흐린 미리보기는 장식용 가짜 출석부 칸 (실제 데이터 아님)
@@ -108,8 +108,8 @@ export class ExportPage {
         <div aria-hidden="true" style="display:flex; flex-direction:column; gap:3px; padding:var(--space-4) var(--space-5) 0; filter:blur(2px);">${preview}</div>
         <div class="card-body" style="text-align:center; display:flex; flex-direction:column; gap:var(--space-3); align-items:center;">
           <div style="font-size:32px;" aria-hidden="true">🔒</div>
-          <div style="font-size:17px; font-weight:700;">${t('export.registerLockTitle')}</div>
-          <div style="font-size:13px; color:var(--color-text-muted);">${t('export.registerLockDesc')}</div>
+          <div style="font-size:var(--font-size-base); font-weight:700;">${t('export.registerLockTitle')}</div>
+          <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('export.registerLockDesc')}</div>
           <div style="display:flex; flex-direction:column; gap:var(--space-3); width:100%; max-width:360px; margin:var(--space-2) 0;">${features}</div>
           <a href="#/premium" class="btn btn-premium btn-lg" style="width:100%; max-width:360px;">${t('advStats.lockCta')}</a>
         </div>

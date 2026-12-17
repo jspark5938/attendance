@@ -32,15 +32,15 @@ export class SettingsPage {
 
     const avatarUrl = user?.photoURL
       ? `<img src="${user.photoURL}" alt="${t('settings.account')}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">`
-      : `<div style="width:48px;height:48px;border-radius:50%;background:var(--color-primary);display:flex;align-items:center;justify-content:center;color:white;font-size:20px;font-weight:700;">${(user?.displayName || '?')[0]}</div>`;
+      : `<div style="width:48px;height:48px;border-radius:50%;background:var(--color-primary);display:flex;align-items:center;justify-content:center;color:var(--color-on-primary);font-size:var(--font-size-lg);font-weight:700;">${(user?.displayName || '?')[0]}</div>`;
 
     const migrationSection = this._hasLegacy ? `
-      <div class="card" style="margin-bottom: var(--space-4); border:1.5px solid var(--color-warning, #f59e0b);">
+      <div class="card" style="margin-bottom: var(--space-4); border:1.5px solid var(--color-warning);">
         <div class="card-header">
           <div class="card-title">${t('settings.migrationTitle')}</div>
         </div>
         <div class="card-body" style="display:flex; flex-direction:column; gap: var(--space-3);">
-          <div style="font-size:13px; color:var(--color-text-muted);">${t('settings.migrationDesc')}</div>
+          <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.migrationDesc')}</div>
           <button class="btn btn-primary" id="migrate-legacy-btn">${t('settings.migrateBtn')}</button>
         </div>
       </div>
@@ -64,20 +64,20 @@ export class SettingsPage {
           <div class="card-body">
             ${isGuest ? `
               <div style="display:flex; align-items:center; gap:var(--space-3); margin-bottom:var(--space-4); padding:var(--space-3); background:var(--color-surface-2); border-radius:var(--radius-md);">
-                <div style="font-size:28px;">👤</div>
+                <div style="font-size:var(--font-size-2xl);">👤</div>
                 <div>
-                  <div style="font-weight:700; font-size:15px;">${t('settings.localMode')}</div>
-                  <div style="font-size:13px; color:var(--color-text-muted);">${t('settings.localModeDesc')}</div>
+                  <div style="font-weight:700; font-size:var(--font-size-base);">${t('settings.localMode')}</div>
+                  <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.localModeDesc')}</div>
                 </div>
               </div>
-              <div style="font-size:13px; color:var(--color-text-muted); margin-bottom:var(--space-3);">${t('settings.loginGoogleDesc')}</div>
+              <div style="font-size:var(--font-size-sm); color:var(--color-text-muted); margin-bottom:var(--space-3);">${t('settings.loginGoogleDesc')}</div>
               <button class="btn btn-primary" id="login-btn" style="width:100%;">${t('settings.loginGoogle')}</button>
             ` : `
               <div style="display:flex; align-items:center; gap:var(--space-4); margin-bottom:var(--space-4);">
                 ${avatarUrl}
                 <div style="flex:1; min-width:0;">
-                  <div style="font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${user?.displayName || t('settings.noName')}</div>
-                  <div style="font-size:13px; color:var(--color-text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${user?.email || ''}</div>
+                  <div style="font-weight:700; font-size:var(--font-size-base); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${user?.displayName || t('settings.noName')}</div>
+                  <div style="font-size:var(--font-size-sm); color:var(--color-text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${user?.email || ''}</div>
                 </div>
               </div>
               <button class="btn btn-secondary" id="logout-btn" style="width:100%;">${t('settings.logout')}</button>
@@ -88,8 +88,8 @@ export class SettingsPage {
         <!-- Language selector -->
         <div class="card" style="margin-bottom: var(--space-4);">
           <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-4);">
-            <span style="font-weight:600; font-size:14px;">${t('settings.language')}</span>
-            <select id="locale-select" class="form-select" style="width:auto; min-width:130px; padding:6px 10px; font-size:14px; color:#1C1917; background-color:#FFFFFF;">
+            <span style="font-weight:600; font-size:var(--font-size-sm);">${t('settings.language')}</span>
+            <select id="locale-select" class="form-select" style="width:auto; min-width:130px; padding:6px 10px; font-size:var(--font-size-sm); color:var(--color-text); background-color:var(--color-surface);">
               ${localeOptions.map(opt => `
                 <option value="${opt.value}" ${savedLocale === opt.value ? 'selected' : ''}>${opt.label}</option>
               `).join('')}
@@ -108,26 +108,26 @@ export class SettingsPage {
             <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-4);">
               <div>
                 <div style="font-weight:600; margin-bottom:2px;">${t('settings.periodType')}</div>
-                <div style="font-size:13px; color:var(--color-text-muted);">${t('settings.periodTypeDesc')}</div>
+                <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.periodTypeDesc')}</div>
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                 <input type="number" id="alert-period-days" class="form-input"
                   value="${periodDays}" min="1" max="365"
                   style="width:70px; text-align:center; padding:6px 8px;">
-                <span style="font-size:14px; color:var(--color-text-muted);">${t('settings.daysUnit')}</span>
+                <span style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.daysUnit')}</span>
               </div>
             </div>
             <div class="divider"></div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-4);">
               <div>
                 <div style="font-weight:600; margin-bottom:2px;">${t('settings.countType')}</div>
-                <div style="font-size:13px; color:var(--color-text-muted);">${t('settings.countTypeDesc')}</div>
+                <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.countTypeDesc')}</div>
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                 <input type="number" id="alert-count-remaining" class="form-input"
                   value="${countRemaining}" min="0" max="999"
                   style="width:70px; text-align:center; padding:6px 8px;">
-                <span style="font-size:14px; color:var(--color-text-muted);">${t('settings.countUnit')}</span>
+                <span style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.countUnit')}</span>
               </div>
             </div>
             <div>
@@ -141,7 +141,7 @@ export class SettingsPage {
           <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-4);">
             <div>
               <div style="font-weight:600; margin-bottom:2px;">${t('subscription.settingsTitle')}</div>
-              <div style="font-size:13px; color:var(--color-text-muted);">${store.get('isPremium') ? t('subscription.settingsActive') : t('subscription.settingsFree')}</div>
+              <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${store.get('isPremium') ? t('subscription.settingsActive') : t('subscription.settingsFree')}</div>
             </div>
             <a href="#/premium" class="btn btn-secondary" style="flex-shrink:0;">${t('subscription.settingsBtn')}</a>
           </div>
@@ -152,7 +152,7 @@ export class SettingsPage {
           <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-4);">
             <div>
               <div style="font-weight:600; margin-bottom:2px;">${t('settings.exportTitle')}</div>
-              <div style="font-size:13px; color:var(--color-text-muted);">${t('settings.exportDesc')}</div>
+              <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.exportDesc')}</div>
             </div>
             <a href="#/export" class="btn btn-secondary" style="flex-shrink:0;">${t('settings.exportBtn')}</a>
           </div>
@@ -162,20 +162,20 @@ export class SettingsPage {
         <div class="card">
           <div class="card-header"><div class="card-title">${t('settings.appInfo')}</div></div>
           <div class="card-body" style="display:flex; flex-direction:column; gap:var(--space-2);">
-            <div style="display:flex; justify-content:space-between; font-size:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:var(--font-size-sm);">
               <span style="color:var(--color-text-muted);">${t('settings.version')}</span>
               <span style="font-weight:600;" id="app-version">Web</span>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:var(--font-size-sm);">
               <span style="color:var(--color-text-muted);">${t('settings.developer')}</span>
               <span style="font-weight:600;">ISTECH</span>
             </div>
             ${showPrivacyBtn ? `
             <div class="divider"></div>
-            <div style="display:flex; align-items:center; justify-content:space-between; font-size:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; font-size:var(--font-size-sm);">
               <div>
                 <div style="font-weight:600; margin-bottom:2px;">${t('settings.privacyOptions')}</div>
-                <div style="font-size:13px; color:var(--color-text-muted);">${t('settings.privacyOptionsDesc')}</div>
+                <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.privacyOptionsDesc')}</div>
               </div>
               <button class="btn btn-secondary" id="privacy-options-btn" style="flex-shrink:0; margin-left:var(--space-3);">
                 ${t('settings.privacyOptionsBtn')}

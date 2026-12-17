@@ -130,8 +130,8 @@ export class AttendancePage {
   _sectionHeader(label, count, color) {
     return `
       <div style="display:flex; align-items:center; gap:var(--space-2); padding: var(--space-2) 0; margin-top: var(--space-2);">
-        <span style="font-size:12px; font-weight:700; color:${color}; text-transform:uppercase; letter-spacing:.04em;">${label}</span>
-        <span style="font-size:11px; font-weight:600; color:white; background:${color}; border-radius:10px; padding:1px 7px;">${t('attendance.count', { n: count })}</span>
+        <span style="font-size:var(--font-size-xs); font-weight:700; color:${color}; text-transform:uppercase; letter-spacing:.04em;">${label}</span>
+        <span style="font-size:var(--font-size-xs); font-weight:600; color:var(--color-on-primary); background:${color}; border-radius:10px; padding:1px 7px;">${t('attendance.count', { n: count })}</span>
         <div style="flex:1; height:1px; background:var(--color-border-light);"></div>
       </div>
     `;
@@ -466,7 +466,7 @@ export class AttendancePage {
 
     const body = `
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <div style="font-size:13px; color:var(--color-text-muted); padding-bottom:4px;">
+        <div style="font-size:var(--font-size-sm); color:var(--color-text-muted); padding-bottom:4px;">
           <strong>${escapeHtml(student.name)}</strong> · ${this.date}
         </div>
 
@@ -474,20 +474,20 @@ export class AttendancePage {
           <button class="btn btn-secondary absence-opt" data-type="normal"
             style="text-align:left; height:auto; padding:10px 14px; display:block;">
             <div style="font-weight:600;">${t('calendar.absenceNormalTitle')}</div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceNormalDesc')}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceNormalDesc')}</div>
           </button>
 
           <button class="btn btn-secondary absence-opt" data-type="makeup"
             style="text-align:left; height:auto; padding:10px 14px; display:block;">
             <div style="font-weight:600;">${t('calendar.absenceMakeupTitle')}</div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceMakeupDesc')}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">${t('calendar.absenceMakeupDesc')}</div>
           </button>
 
           <button class="btn btn-secondary absence-opt" data-type="extend"
             ${hasPeriod ? '' : 'disabled'}
             style="text-align:left; height:auto; padding:10px 14px; display:block; ${hasPeriod ? '' : 'opacity:0.4; cursor:not-allowed;'}">
-            <div style="font-weight:600;">${t('calendar.absenceExtendTitle')} <span style="font-size:11px; font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceExtendPeriod')}</span></div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">
+            <div style="font-weight:600;">${t('calendar.absenceExtendTitle')} <span style="font-size:var(--font-size-xs); font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceExtendPeriod')}</span></div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">
               ${hasPeriod ? t('calendar.absenceExtendDesc', { endDate: contract.endDate }) : t('calendar.absenceExtendNone')}
             </div>
           </button>
@@ -495,15 +495,15 @@ export class AttendancePage {
           <button class="btn btn-secondary absence-opt" data-type="no_deduct"
             ${hasCount ? '' : 'disabled'}
             style="text-align:left; height:auto; padding:10px 14px; display:block; ${hasCount ? '' : 'opacity:0.4; cursor:not-allowed;'}">
-            <div style="font-weight:600;">${t('calendar.absenceNoDeductTitle')} <span style="font-size:11px; font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceNoDeductCount')}</span></div>
-            <div style="font-size:12px; color:var(--color-text-muted); margin-top:2px;">
+            <div style="font-weight:600;">${t('calendar.absenceNoDeductTitle')} <span style="font-size:var(--font-size-xs); font-weight:400; color:var(--color-text-muted);">${t('calendar.absenceNoDeductCount')}</span></div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:2px;">
               ${hasCount ? t('calendar.absenceNoDeductDesc') : t('calendar.absenceNoDeductNone')}
             </div>
           </button>
         </div>
 
         <div id="makeup-date-panel" style="display:none; padding:12px; background:var(--color-surface-2); border-radius:var(--radius-md); border:1px solid var(--color-border);">
-          <div style="font-size:13px; font-weight:600; margin-bottom:8px;">${t('calendar.makeupDateTitle')}</div>
+          <div style="font-size:var(--font-size-sm); font-weight:600; margin-bottom:8px;">${t('calendar.makeupDateTitle')}</div>
           <input type="date" id="makeup-date-input" class="form-input" style="width:100%; margin-bottom:8px;" min="${this.date}">
           <div style="display:flex; gap:8px;">
             <button class="btn btn-primary btn-sm" id="makeup-confirm-btn" style="flex:1;">${t('common.confirm')}</button>

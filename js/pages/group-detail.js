@@ -90,7 +90,7 @@ export class GroupDetailPage {
             <div class="card-title">${t('groupDetail.memberList')}</div>
             <div style="display:flex; align-items:center; gap:8px;">
               <input type="text" id="student-search" class="form-input"
-                placeholder="${t('placeholders.search')}" style="width:120px; padding: 6px 12px; font-size:13px;"
+                placeholder="${t('placeholders.search')}" style="width:120px; padding: 6px 12px; font-size:var(--font-size-sm);"
                 value="${escapeHtml(this._searchQuery)}">
               <button class="btn btn-primary btn-sm" id="add-student-card-btn">${t('groupDetail.addShort')}</button>
             </div>
@@ -330,14 +330,14 @@ export class GroupDetailPage {
         const mmdd = r.date.slice(5).replace('-', '/');
         return `
           <div style="display:flex; align-items:center; gap:10px; padding:6px 0; border-top:1px solid var(--color-border-light);">
-            <span style="min-width:72px; font-size:13px; color:var(--color-text-muted);">${mmdd} (${dow})</span>
+            <span style="min-width:72px; font-size:var(--font-size-sm); color:var(--color-text-muted);">${mmdd} (${dow})</span>
             <span class="badge badge-${r.status}">${t('status.' + r.status)}</span>
-            ${r.note ? `<span style="font-size:12px; color:var(--color-text-muted); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(r.note)}</span>` : ''}
+            ${r.note ? `<span style="font-size:var(--font-size-xs); color:var(--color-text-muted); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(r.note)}</span>` : ''}
           </div>`;
       }).join('');
       return `
         <div style="margin-bottom:var(--space-4);">
-          <div style="font-size:12px; font-weight:700; color:var(--color-text-muted); margin-bottom:4px;">
+          <div style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-text-muted); margin-bottom:4px;">
             ${t('groupDetail.histYearMonth', { y, m: parseInt(m) })} <span style="font-weight:400;">${t('groupDetail.histCount', { n: recs.length })}</span>
           </div>
           ${rows}
@@ -350,27 +350,27 @@ export class GroupDetailPage {
         <!-- 요약 통계 -->
         <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:var(--space-2); margin-bottom:var(--space-4); text-align:center;">
           <div>
-            <div style="font-size:18px; font-weight:700;">${total}</div>
-            <div style="font-size:11px; color:var(--color-text-muted);">${t('groupDetail.histTotal')}</div>
+            <div style="font-size:var(--font-size-base); font-weight:700;">${total}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('groupDetail.histTotal')}</div>
           </div>
           <div>
-            <div style="font-size:18px; font-weight:700; color:var(--color-present);">${summary.present}</div>
-            <div style="font-size:11px; color:var(--color-text-muted);">${t('status.present')}</div>
+            <div style="font-size:var(--font-size-base); font-weight:700; color:var(--color-present);">${summary.present}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('status.present')}</div>
           </div>
           <div>
-            <div style="font-size:18px; font-weight:700; color:var(--color-absent);">${summary.absent}</div>
-            <div style="font-size:11px; color:var(--color-text-muted);">${t('status.absent')}</div>
+            <div style="font-size:var(--font-size-base); font-weight:700; color:var(--color-absent);">${summary.absent}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('status.absent')}</div>
           </div>
           <div>
-            <div style="font-size:18px; font-weight:700; color:var(--color-late);">${summary.late}</div>
-            <div style="font-size:11px; color:var(--color-text-muted);">${t('status.late')}</div>
+            <div style="font-size:var(--font-size-base); font-weight:700; color:var(--color-late);">${summary.late}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('status.late')}</div>
           </div>
           <div>
-            <div style="font-size:18px; font-weight:700; color:var(--color-early);">${summary.early}</div>
-            <div style="font-size:11px; color:var(--color-text-muted);">${t('status.early')}</div>
+            <div style="font-size:var(--font-size-base); font-weight:700; color:var(--color-early);">${summary.early}</div>
+            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('status.early')}</div>
           </div>
         </div>
-        <div style="text-align:center; font-size:13px; color:var(--color-text-muted); margin-bottom:var(--space-4);">
+        <div style="text-align:center; font-size:var(--font-size-sm); color:var(--color-text-muted); margin-bottom:var(--space-4);">
           ${t('groupDetail.attendRateLabel')} <strong style="color:var(--color-present);">${attendRate}%</strong>
         </div>
 
@@ -510,7 +510,7 @@ export class GroupDetailPage {
             ${DAYS.map(d => {
               const checked = (s?.attendanceDays || []).includes(d);
               return `<button type="button" class="day-btn${checked ? ' day-btn-active' : ''}" data-day="${d}" aria-pressed="${checked}"
-                style="width:38px; height:38px; border-radius:var(--radius-full); border:1.5px solid ${checked ? 'var(--color-primary)' : 'var(--color-border)'}; background:${checked ? 'var(--color-primary)' : 'transparent'}; color:${checked ? 'white' : 'var(--color-text-muted)'}; font-size:13px; font-weight:600; cursor:pointer; transition:all var(--transition-fast); font-family:var(--font-family);">${localizeDay(d)}</button>`;
+                style="width:38px; height:38px; border-radius:var(--radius-full); border:1.5px solid ${checked ? 'var(--color-primary)' : 'var(--color-border)'}; background:${checked ? 'var(--color-primary)' : 'transparent'}; color:${checked ? 'var(--color-on-strong)' : 'var(--color-text-muted)'}; font-size:var(--font-size-sm); font-weight:600; cursor:pointer; transition:all var(--transition-fast); font-family:var(--font-family);">${localizeDay(d)}</button>`;
             }).join('')}
           </div>
           <input type="hidden" id="s-days" value="${escapeHtml((s?.attendanceDays || []).join(','))}">
@@ -579,14 +579,14 @@ export class GroupDetailPage {
         <div class="divider"></div>
 
         <!-- 수강 계약 (추가 시) -->
-        <div style="font-size:12px; font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-3); margin-top:var(--space-3);">${t('groupDetail.contractSection')} <span style="font-weight:400; text-transform:none;">${t('common.optional')}</span></div>
+        <div style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-3); margin-top:var(--space-3);">${t('groupDetail.contractSection')} <span style="font-weight:400; text-transform:none;">${t('common.optional')}</span></div>
 
         <div style="display:flex; gap:4px; margin-bottom:var(--space-3);">
           ${['none', 'period', 'count'].map(ctype => {
             const ctypeLabels = { none: t('groupDetail.contractTypeNone'), period: t('dashboard.periodBadge'), count: t('dashboard.countBadge') };
             const active = ctype === 'none';
             return `<button type="button" class="contract-type-btn" data-type="${ctype}"
-              style="flex:1; padding:7px 4px; border-radius:var(--radius-md); border:1.5px solid ${active ? 'var(--color-primary)' : 'var(--color-border)'}; background:${active ? 'var(--color-primary)' : 'transparent'}; color:${active ? 'white' : 'var(--color-text-muted)'}; font-size:13px; font-weight:600; cursor:pointer; font-family:var(--font-family);">${ctypeLabels[ctype]}</button>`;
+              style="flex:1; padding:7px 4px; border-radius:var(--radius-md); border:1.5px solid ${active ? 'var(--color-primary)' : 'var(--color-border)'}; background:${active ? 'var(--color-primary)' : 'transparent'}; color:${active ? 'var(--color-on-strong)' : 'var(--color-text-muted)'}; font-size:var(--font-size-sm); font-weight:600; cursor:pointer; font-family:var(--font-family);">${ctypeLabels[ctype]}</button>`;
           }).join('')}
         </div>
         <input type="hidden" id="s-contract-type" value="none">
@@ -682,27 +682,27 @@ export class GroupDetailPage {
         const same = document.getElementById('s-same-time')?.checked;
 
         if (!days.length) {
-          container.innerHTML = `<span style="font-size:13px; color:var(--color-text-muted);">${t('groupDetail.selectDaysFirst')}</span>`;
+          container.innerHTML = `<span style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('groupDetail.selectDaysFirst')}</span>`;
           return;
         }
 
         if (same) {
           container.innerHTML = `
             <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:13px; font-weight:700; color:var(--color-text);">${days.map(localizeDay).join('·')}</span>
+              <span style="font-size:var(--font-size-sm); font-weight:700; color:var(--color-text);">${days.map(localizeDay).join('·')}</span>
               <input type="time" id="s-time-all" class="form-input" aria-label="${t('groupDetail.sameTimeAllDays')}"
                 value="${escapeHtml(sameTimeValue || '')}"
-                style="flex:1; max-width:130px; padding:5px 8px; font-size:13px;">
+                style="flex:1; max-width:130px; padding:5px 8px; font-size:var(--font-size-sm);">
             </div>`;
           return;
         }
 
         container.innerHTML = days.map(d => `
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-            <span style="width:36px; font-size:13px; font-weight:700; color:var(--color-text); text-align:center;">${localizeDay(d)}</span>
+            <span style="width:36px; font-size:var(--font-size-sm); font-weight:700; color:var(--color-text); text-align:center;">${localizeDay(d)}</span>
             <input type="time" id="s-time-${d}" class="form-input"
               value="${escapeHtml(dayTimes[d] || sameTimeValue || defaultTime || '')}"
-              style="flex:1; max-width:130px; padding:5px 8px; font-size:13px;">
+              style="flex:1; max-width:130px; padding:5px 8px; font-size:var(--font-size-sm);">
           </div>
         `).join('');
       };
@@ -741,7 +741,7 @@ export class GroupDetailPage {
           btn.setAttribute('aria-pressed', String(isActive));
           btn.style.background  = isActive ? 'var(--color-primary)' : 'transparent';
           btn.style.borderColor = isActive ? 'var(--color-primary)' : 'var(--color-border)';
-          btn.style.color       = isActive ? 'white' : 'var(--color-text-muted)';
+          btn.style.color       = isActive ? 'var(--color-on-strong)' : 'var(--color-text-muted)';
 
           const daysInput = document.getElementById('s-days');
           if (daysInput) {
@@ -764,7 +764,7 @@ export class GroupDetailPage {
           document.querySelectorAll('.contract-type-btn').forEach(b => {
             const active = b.dataset.type === type;
             b.style.background  = active ? 'var(--color-primary)' : 'transparent';
-            b.style.color       = active ? 'white' : 'var(--color-text-muted)';
+            b.style.color       = active ? 'var(--color-on-strong)' : 'var(--color-text-muted)';
             b.style.borderColor = active ? 'var(--color-primary)' : 'var(--color-border)';
           });
           document.getElementById('contract-period-fields').style.display = type === 'period' ? 'block' : 'none';
@@ -1026,7 +1026,7 @@ export class GroupDetailPage {
     }
 
     return `<button class="btn btn-ghost contract-history-btn" data-id="${studentId}"
-      style="font-size:12px; padding:2px 4px; color:${color}; font-weight:${bold ? '600' : '400'}; text-decoration:underline; cursor:pointer;"
+      style="font-size:var(--font-size-xs); padding:2px 4px; color:${color}; font-weight:${bold ? '600' : '400'}; text-decoration:underline; cursor:pointer;"
       title="${t('groupDetail.contractHistBtn')}">${label}</button>`;
   }
 
@@ -1134,35 +1134,35 @@ export class GroupDetailPage {
       ? `<div style="border:1.5px solid var(--color-primary); border-radius:var(--radius-md); padding:var(--space-4); margin-bottom:var(--space-4);">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div>
-              <span class="badge" style="background:var(--color-primary); color:white; margin-bottom:6px;">${active.type === 'period' ? t('dashboard.periodBadge') : t('dashboard.countBadge')}</span>
-              <div style="font-size:14px; font-weight:600; margin-bottom:4px;">
+              <span class="badge" style="background:var(--color-primary); color:var(--color-on-primary); margin-bottom:6px;">${active.type === 'period' ? t('dashboard.periodBadge') : t('dashboard.countBadge')}</span>
+              <div style="font-size:var(--font-size-sm); font-weight:600; margin-bottom:4px;">
                 ${active.type === 'period'
                   ? `${active.startDate} ~ ${active.endDate || '—'}`
                   : `${t('groupDetail.contractTotalLabel')} ${active.totalCount ?? 0} (${active.startDate}~)`}
               </div>
-              ${active.type === 'count' ? `<div style="font-size:13px; color:${remaining <= 0 ? 'var(--color-absent)' : remaining <= 3 ? 'var(--color-late)' : 'var(--color-present)'}; font-weight:600;">${t('dashboard.remaining', { n: remaining })}</div>` : ''}
-              ${active.memo ? `<div style="font-size:12px; color:var(--color-text-muted); margin-top:4px;">${escapeHtml(active.memo)}</div>` : ''}
+              ${active.type === 'count' ? `<div style="font-size:var(--font-size-sm); color:${remaining <= 0 ? 'var(--color-absent)' : remaining <= 3 ? 'var(--color-late)' : 'var(--color-present)'}; font-weight:600;">${t('dashboard.remaining', { n: remaining })}</div>` : ''}
+              ${active.memo ? `<div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:4px;">${escapeHtml(active.memo)}</div>` : ''}
             </div>
             <div style="display:flex; gap:4px; flex-shrink:0;">
               <button class="btn btn-secondary btn-sm edit-contract-btn" data-id="${active.id}">${t('common.edit')}</button>
-              <button class="btn btn-sm end-contract-btn" data-id="${active.id}" style="background:var(--color-absent); color:white; border:none;">${t('groupDetail.contractEndBtn')}</button>
+              <button class="btn btn-sm end-contract-btn" data-id="${active.id}" style="background:var(--color-absent); color:var(--color-on-primary); border:none;">${t('groupDetail.contractEndBtn')}</button>
             </div>
           </div>
         </div>`
-      : `<div style="padding:var(--space-4); background:var(--color-surface-2); border-radius:var(--radius-md); color:var(--color-text-muted); font-size:13px; text-align:center; margin-bottom:var(--space-4);">${t('groupDetail.noActiveContract')}</div>`;
+      : `<div style="padding:var(--space-4); background:var(--color-surface-2); border-radius:var(--radius-md); color:var(--color-text-muted); font-size:var(--font-size-sm); text-align:center; margin-bottom:var(--space-4);">${t('groupDetail.noActiveContract')}</div>`;
 
     const pendingHtml = pendingContracts.length === 0 ? ''
       : `<div style="margin-bottom:var(--space-4);">
-          <div style="font-size:11px; font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-2);">대기 중 (${pendingContracts.length})</div>
+          <div style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-2);">대기 중 (${pendingContracts.length})</div>
           ${pendingContracts.map((c, idx) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-3); border:1px dashed var(--color-border); border-radius:var(--radius-md); margin-bottom:6px; font-size:13px; background:var(--color-surface-2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-3); border:1px dashed var(--color-border); border-radius:var(--radius-md); margin-bottom:6px; font-size:var(--font-size-sm); background:var(--color-surface-2);">
               <div>
-                <span style="font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; background:#e0e7ff; color:#3730a3; margin-right:6px;">대기 ${idx + 1}</span>
+                <span style="font-size:var(--font-size-xs); font-weight:700; padding:2px 6px; border-radius:4px; background:var(--color-info-light); color:var(--color-info); margin-right:6px;">대기 ${idx + 1}</span>
                 <span style="font-weight:600;">${c.type === 'period' ? t('dashboard.periodBadge') : t('dashboard.countBadge')}</span>
                 <span style="color:var(--color-text-muted); margin-left:6px;">
                   ${c.type === 'period' ? `${c.startDate} ~ ${c.endDate}` : `${t('groupDetail.contractTotalLabel')} ${c.totalCount ?? 0} (${c.startDate}~)`}
                 </span>
-                ${c.memo ? `<div style="color:var(--color-text-muted); font-size:12px; margin-top:2px;">${escapeHtml(c.memo)}</div>` : ''}
+                ${c.memo ? `<div style="color:var(--color-text-muted); font-size:var(--font-size-xs); margin-top:2px;">${escapeHtml(c.memo)}</div>` : ''}
               </div>
               <button class="btn btn-ghost btn-icon-sm del-contract-btn" data-id="${c.id}" title="${t('common.delete')}" style="color:var(--color-absent); flex-shrink:0;">✕</button>
             </div>
@@ -1171,18 +1171,18 @@ export class GroupDetailPage {
 
     const historyHtml = history.length === 0 ? ''
       : `<div style="margin-top:var(--space-2);">
-          <div style="font-size:11px; font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-2);">${t('groupDetail.contractHistHeader', { n: history.length })}</div>
+          <div style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-2);">${t('groupDetail.contractHistHeader', { n: history.length })}</div>
           ${history.map(c => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-3) 0; border-top:1px solid var(--color-border-light); font-size:13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-3) 0; border-top:1px solid var(--color-border-light); font-size:var(--font-size-sm);">
               <div>
                 <span style="font-weight:600;">${c.type === 'period' ? t('dashboard.periodBadge') : t('dashboard.countBadge')}</span>
                 <span style="color:var(--color-text-muted); margin-left:6px;">
                   ${c.type === 'period' ? `${c.startDate} ~ ${c.endDate}` : `${t('groupDetail.contractTotalLabel')} ${c.totalCount ?? 0} (${c.startDate}~)`}
                 </span>
-                ${c.memo ? `<div style="color:var(--color-text-muted); font-size:12px;">${escapeHtml(c.memo)}</div>` : ''}
+                ${c.memo ? `<div style="color:var(--color-text-muted); font-size:var(--font-size-xs);">${escapeHtml(c.memo)}</div>` : ''}
               </div>
               <div style="display:flex; gap:4px; align-items:center;">
-                <span style="font-size:11px; color:var(--color-text-muted);">${t('groupDetail.contractEndedLabel')}</span>
+                <span style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('groupDetail.contractEndedLabel')}</span>
                 <button class="btn btn-ghost btn-icon-sm del-contract-btn" data-id="${c.id}" title="${t('common.delete')}" style="color:var(--color-absent);">✕</button>
               </div>
             </div>
@@ -1193,7 +1193,7 @@ export class GroupDetailPage {
       title: t('groupDetail.contractModalTitle', { name: student.name }),
       body: `
         <button class="btn btn-primary btn-sm" id="new-contract-btn" style="margin-bottom:var(--space-4); width:100%;">${t('groupDetail.newContractBtn')}</button>
-        <div style="font-size:11px; font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-2);">${t('groupDetail.activeContractLabel')}</div>
+        <div style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-2);">${t('groupDetail.activeContractLabel')}</div>
         ${activeHtml}
         ${pendingHtml}
         ${historyHtml}
@@ -1249,7 +1249,7 @@ export class GroupDetailPage {
               const ctypeLabels = { period: t('dashboard.periodBadge'), count: t('dashboard.countBadge') };
               const active = type === ctype;
               return `<button type="button" class="contract-type-btn2" data-type="${ctype}"
-                style="flex:1; padding:7px 4px; border-radius:var(--radius-md); border:1.5px solid ${active ? 'var(--color-primary)' : 'var(--color-border)'}; background:${active ? 'var(--color-primary)' : 'transparent'}; color:${active ? 'white' : 'var(--color-text-muted)'}; font-size:13px; font-weight:600; cursor:pointer; font-family:var(--font-family);">${ctypeLabels[ctype]}</button>`;
+                style="flex:1; padding:7px 4px; border-radius:var(--radius-md); border:1.5px solid ${active ? 'var(--color-primary)' : 'var(--color-border)'}; background:${active ? 'var(--color-primary)' : 'transparent'}; color:${active ? 'var(--color-on-strong)' : 'var(--color-text-muted)'}; font-size:var(--font-size-sm); font-weight:600; cursor:pointer; font-family:var(--font-family);">${ctypeLabels[ctype]}</button>`;
             }).join('')}
           </div>
           <input type="hidden" id="cf-type" value="${type}">
@@ -1331,7 +1331,7 @@ export class GroupDetailPage {
           document.querySelectorAll('.contract-type-btn2').forEach(b => {
             const active = b.dataset.type === contractType;
             b.style.background  = active ? 'var(--color-primary)' : 'transparent';
-            b.style.color       = active ? 'white' : 'var(--color-text-muted)';
+            b.style.color       = active ? 'var(--color-on-strong)' : 'var(--color-text-muted)';
             b.style.borderColor = active ? 'var(--color-primary)' : 'var(--color-border)';
           });
           document.getElementById('cf-period-fields').style.display = contractType === 'period' ? 'block' : 'none';
@@ -1347,19 +1347,19 @@ export class GroupDetailPage {
 // ─── 헬퍼 함수들 ──────────────────────────────────────────────────
 
 function thStyle(align = 'center') {
-  return `padding:10px 12px; text-align:${align}; font-weight:600; white-space:nowrap; color:var(--color-text); font-size:13px;`;
+  return `padding:10px 12px; text-align:${align}; font-weight:600; white-space:nowrap; color:var(--color-text); font-size:var(--font-size-sm);`;
 }
 
 function tdStyle(align = 'center') {
-  return `padding:10px 12px; text-align:${align}; font-size:13px; white-space:nowrap;`;
+  return `padding:10px 12px; text-align:${align}; font-size:var(--font-size-sm); white-space:nowrap;`;
 }
 
 function infoRow(label, value, isHtml = false, fullWidth = false) {
   const val = isHtml ? value : escapeHtml(String(value ?? '—'));
   return `
     <div style="${fullWidth ? 'grid-column:1/-1;' : ''}">
-      <div style="font-size:11px; font-weight:600; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px;">${label}</div>
-      <div style="font-size:14px; font-weight:500;">${val}</div>
+      <div style="font-size:var(--font-size-xs); font-weight:600; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px;">${label}</div>
+      <div style="font-size:var(--font-size-sm); font-weight:500;">${val}</div>
     </div>
   `;
 }

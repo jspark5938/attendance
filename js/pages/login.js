@@ -92,7 +92,7 @@ export class LoginPage {
 
     googleBtn?.addEventListener('click', async () => {
       googleBtn.disabled = true;
-      googleBtn.innerHTML = `<span style="display:inline-block;width:18px;height:18px;border:2px solid #f5d5c3;border-top-color:#D97757;border-radius:50%;animation:spin .7s linear infinite;"></span><span>${t('login.signingIn')}</span>`;
+      googleBtn.innerHTML = `<span style="display:inline-block;width:18px;height:18px;border:2px solid var(--color-primary-muted);border-top-color:var(--color-primary);border-radius:50%;animation:spin .7s linear infinite;"></span><span>${t('login.signingIn')}</span>`;
 
       // window.open을 잠시 가로채서 팝업 참조 확보
       const _origOpen = window.open.bind(window);

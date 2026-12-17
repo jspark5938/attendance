@@ -1,54 +1,122 @@
+/* =========================================
+   DESIGN TOKENS
+   모든 색·모서리·글꼴 크기는 여기서만 정한다. 다른 CSS·JS는 var(--…)만 쓴다.
+   ========================================= */
+
+/* Pretendard (OFL 1.1, assets/fonts/Pretendard-LICENSE.txt) — 앱에 내장, 상용 한글 부분집합 */
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/Pretendard-Medium.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+}
+
 :root {
-  /* Brand Colors — Claude-style warm coral */
-  --color-primary: #D97757;
-  --color-primary-hover: #C4623D;
-  --color-primary-light: #FEF3EC;
-  --color-primary-muted: #F5D5C3;
+  /* Brand */
+  --color-primary: #C4470F;
+  --color-primary-hover: #A63B0B;
+  --color-primary-light: #FBEDE5;
+  --color-primary-muted: #F1CDB9;
+  --color-on-primary: #FFFFFF;
+  --color-primary-ring: rgba(196, 71, 15, 0.16);
+  --color-primary-shadow: rgba(196, 71, 15, 0.28);
+  --color-primary-tint: rgba(196, 71, 15, 0.07);
 
-  /* Attendance Status Colors */
-  --color-present: #16A34A;
-  --color-present-light: #DCFCE7;
-  --color-absent: #DC2626;
-  --color-absent-light: #FEE2E2;
-  --color-late: #D97706;
-  --color-late-light: #FEF3C7;
-  --color-early: #7C3AED;
-  --color-early-light: #EDE9FE;
+  /* Attendance status — 글자/아이콘 색 + 연한 바탕 */
+  --color-present: #18794A;
+  --color-present-light: #E3F2EA;
+  --color-absent: #B4362D;
+  --color-absent-light: #F8E5E3;
+  --color-late: #9A5800;
+  --color-late-light: #FAEFD9;
+  --color-early: #6B47C7;
+  --color-early-light: #EDE8FA;
+  --color-makeup: #1E5BB8;
+  --color-makeup-light: #E4EDFA;
 
-  /* Neutral — warm-tinted grays */
-  --color-bg: #FAF8F6;
+  /* 차트 막대 */
+  --chart-present: #18794A;
+  --chart-absent: #E0857C;
+
+  /* 달력 주말 */
+  --color-saturday: #1E5BB8;
+  --color-sunday: #B4362D;
+
+  /* Neutral */
+  --color-bg: #FAF8F5;
   --color-surface: #FFFFFF;
-  --color-surface-2: #F5F1EE;
-  --color-text: #1C1917;
-  --color-text-muted: #78716C;
-  --color-border: #E7E0DA;
-  --color-border-light: #F0EBE6;
+  --color-surface-2: #F3EFEA;
+  --color-text: #1C1A17;
+  --color-text-muted: #6B655E;
+  --color-text-faint: #A39C93;
+  --color-border: #E8E2DA;
+  --color-border-light: #F1ECE6;
+  --color-overlay: rgba(28, 26, 23, 0.45);
+  --color-scrim: rgba(255, 255, 255, 0.86);
 
-  /* Premium */
-  --color-premium: #D97706;
-  --color-premium-light: #FFFBEB;
+  /* 진한 바탕(주황 카드·오늘 칸) 위 글자 */
+  --color-on-strong: #FFFFFF;
+  --color-on-strong-muted: rgba(255, 255, 255, 0.78);
+  --color-on-strong-soft: rgba(255, 255, 255, 0.2);
+
+  /* 경고(설정 화면 안내 카드 등) */
+  --color-warning: #9A5800;
+  --color-warning-light: #FAEFD9;
+  --color-info: #1E5BB8;
+  --color-info-light: #E4EDFA;
+
+  /* Premium — 먹색 + 금색 */
+  --color-premium-ink: #1C1A17;
+  --color-premium-gold: #F5C26B;
+  --color-premium: #1C1A17;
+  --color-premium-light: #FDF3DF;
+  --color-on-premium: #F5C26B;
 
   /* Layout */
   --sidebar-width: 240px;
   --bottom-nav-height: 64px;
+  --nav-ad-gap: 8px;           /* 내비게이션과 배너 사이 — 눌리지 않는 여백 */
   --header-height: 56px;
   --content-max-width: 900px;
+  --tap-min: 44px;             /* 터치 대상 최소 크기 */
 
-  /* Typography */
-  --font-headline: 'Plus Jakarta Sans', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  --font-family: 'Manrope', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-size-xs: 11px;
-  --font-size-sm: 13px;
-  --font-size-base: 15px;
+  /* Typography — 26 · 20 · 16 · 14 · 12 */
+  --font-headline: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans JP', 'Malgun Gothic', sans-serif;
+  --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans JP', 'Malgun Gothic', sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
   --font-size-md: 16px;
-  --font-size-lg: 18px;
-  --font-size-xl: 22px;
-  --font-size-2xl: 28px;
+  --font-size-lg: 20px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 26px;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
-  --line-height: 1.6;
+  --line-height: 1.55;
 
   /* Spacing */
   --space-1: 4px;
@@ -61,17 +129,20 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* Border Radius — rounder for warmth */
+  /* Radius — 카드 16 · 버튼 12 · 칩 999 */
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --radius-chip: 999px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-full: 9999px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
 
-  /* Shadows — warmer tint */
-  --shadow-sm: 0 1px 4px rgba(120, 80, 50, 0.07), 0 1px 2px rgba(120, 80, 50, 0.04);
-  --shadow-md: 0 4px 16px rgba(120, 80, 50, 0.10), 0 2px 4px rgba(120, 80, 50, 0.05);
-  --shadow-lg: 0 12px 36px rgba(120, 80, 50, 0.12), 0 4px 8px rgba(120, 80, 50, 0.06);
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(28, 26, 23, 0.05);
+  --shadow-md: 0 4px 14px rgba(28, 26, 23, 0.08);
+  --shadow-lg: 0 12px 32px rgba(28, 26, 23, 0.14);
 
   /* Transitions */
   --transition-fast: 120ms ease;
@@ -81,6 +152,7 @@
   /* Z-index */
   --z-sidebar: 100;
   --z-bottom-nav: 100;
+  --z-fab: 110;
   --z-modal-backdrop: 200;
   --z-modal: 210;
   --z-toast: 300;

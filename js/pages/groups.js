@@ -51,8 +51,8 @@ export class GroupsPage {
         ${groups.map(g => this._groupCard(g)).join('')}
         <div class="group-card" id="add-group-card" style="border-style: dashed; display:flex; align-items:center; justify-content:center; min-height:120px; cursor:pointer; color: var(--color-text-muted);" role="button" tabindex="0">
           <div style="text-align:center;">
-            <div style="font-size: 28px; margin-bottom: 8px;">+</div>
-            <div style="font-size: 14px; font-weight: 600;">${t('groups.addGroupCard')}</div>
+            <div style="font-size: var(--font-size-2xl); margin-bottom: 8px;">+</div>
+            <div style="font-size: var(--font-size-sm); font-weight: 600;">${t('groups.addGroupCard')}</div>
           </div>
         </div>
       </div>
