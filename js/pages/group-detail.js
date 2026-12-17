@@ -91,10 +91,10 @@ export class GroupDetailPage {
         <!-- 구성원 목록 -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">${t('groupDetail.memberList')}</div>
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div class="card-title" style="white-space:nowrap; flex-shrink:0;">${t('groupDetail.memberList')}</div>
+            <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:1; min-width:0;">
               <input type="text" id="student-search" class="form-input"
-                placeholder="${t('placeholders.search')}" style="width:120px; padding: 6px 12px; font-size:var(--font-size-sm);"
+                placeholder="${t('placeholders.search')}" style="width:100%; max-width:160px; min-width:0; padding: 6px 12px; font-size:var(--font-size-sm);"
                 value="${escapeHtml(this._searchQuery)}">
               <button class="btn btn-primary btn-sm" id="add-student-card-btn">${t('groupDetail.addShort')}</button>
             </div>

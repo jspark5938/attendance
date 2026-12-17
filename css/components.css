@@ -1592,3 +1592,14 @@ table th { white-space: nowrap; }
   .lock-card-check { color: var(--color-premium-gold); }
   .home-summary { box-shadow: none; }
 }
+
+/* 휴대폰에서 flatpickr가 숨긴 입력칸 옆에 만드는 기본 날짜 입력칸도 숨김 (열기 기능은 그대로) */
+#date-picker-input + .flatpickr-mobile {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+}
