@@ -10,12 +10,14 @@ export const NAME_MAX = 30;
 export const BULK_MAX = 200;
 
 const isBlank = (v) => v === undefined || v === null || String(v).trim() === '';
+const BIRTH_YEAR_MIN = 1900;
 
 /**
  * 학생 기본 정보 검사.
- * @param {{name, number, age}} data  폼에서 읽은 값 (문자열 그대로 가능)
+ * @param {{name, number, birthYear}} data  폼에서 읽은 값 (문자열 그대로 가능)
+ * @param {number} [currentYear]  출생연도 상한 (테스트에서 주입)
  */
-export function validateStudent(data) {
+export function validateStudent(data, currentYear = new Date().getFullYear()) {
   const errors = [];
   const name = (data?.name ?? '').trim();
   if (!name) errors.push({ field: 's-name', key: 'messages.nameRequired' });
@@ -25,9 +27,11 @@ export function validateStudent(data) {
     const n = Number(data.number);
     if (!Number.isInteger(n) || n < 0 || n > 999) errors.push({ field: 's-number', key: 'messages.numberInvalid' });
   }
-  if (!isBlank(data?.age)) {
-    const a = Number(data.age);
-    if (!Number.isInteger(a) || a < 1 || a > 120) errors.push({ field: 's-age', key: 'messages.ageInvalid' });
+  if (!isBlank(data?.birthYear)) {
+    const y = Number(data.birthYear);
+    if (!Number.isInteger(y) || y < BIRTH_YEAR_MIN || y > currentYear) {
+      errors.push({ field: 's-birth-year', key: 'messages.birthYearInvalid', params: { min: BIRTH_YEAR_MIN, max: currentYear } });
+    }
   }
   return errors;
 }

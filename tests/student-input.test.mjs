@@ -6,8 +6,8 @@ import {
 
 const fields = (errors) => errors.map(e => e.field);
 
-test('validateStudent: 이름만 있으면 통과 (번호·나이 비어 있어도 됨)', () => {
-  assert.deepEqual(validateStudent({ name: '홍길동', number: '', age: '' }), []);
+test('validateStudent: 이름만 있으면 통과 (번호·출생연도 비어 있어도 됨)', () => {
+  assert.deepEqual(validateStudent({ name: '홍길동', number: '', birthYear: '' }), []);
 });
 
 test('validateStudent: 이름 없음/공백 → s-name 오류', () => {
@@ -28,14 +28,17 @@ test('validateStudent: 번호 0~999 정수만', () => {
   assert.deepEqual(fields(validateStudent({ name: 'a', number: '1.5' })), ['s-number']);
 });
 
-test('validateStudent: 나이 1~120 정수만', () => {
-  assert.deepEqual(validateStudent({ name: 'a', age: '1' }), []);
-  assert.deepEqual(fields(validateStudent({ name: 'a', age: '0' })), ['s-age']);
-  assert.deepEqual(fields(validateStudent({ name: 'a', age: '121' })), ['s-age']);
+test('validateStudent: 출생연도 1900~올해 정수만', () => {
+  assert.deepEqual(validateStudent({ name: 'a', birthYear: '1900' }, 2026), []);
+  assert.deepEqual(validateStudent({ name: 'a', birthYear: '2026' }, 2026), []);
+  assert.deepEqual(fields(validateStudent({ name: 'a', birthYear: '1899' }, 2026)), ['s-birth-year']);
+  assert.deepEqual(fields(validateStudent({ name: 'a', birthYear: '2027' }, 2026)), ['s-birth-year']);
+  assert.deepEqual(fields(validateStudent({ name: 'a', birthYear: '15' }, 2026)), ['s-birth-year']);
+  assert.equal(validateStudent({ name: 'a', birthYear: '2027' }, 2026)[0].params.max, 2026);
 });
 
 test('validateStudent: 여러 오류를 한 번에 모두 반환 (입력 순서대로)', () => {
-  assert.deepEqual(fields(validateStudent({ name: '', number: 'x', age: '500' })), ['s-name', 's-number', 's-age']);
+  assert.deepEqual(fields(validateStudent({ name: '', number: 'x', birthYear: '500' }, 2026)), ['s-name', 's-number', 's-birth-year']);
 });
 
 test('validateContract: 계약 없음 → 통과', () => {

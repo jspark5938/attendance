@@ -4,8 +4,13 @@
 
 import { AttendanceDB } from '../db/attendance.js';
 import { StudentsDB } from '../db/students.js';
-import { STATUS_LABELS, t } from '../utils/i18n.js';
-import { shiftDate } from '../utils/date.js';
+import { ClosedDaysDB } from '../db/closedDays.js';
+import { STATUS_LABELS, t, getMessages } from '../utils/i18n.js';
+import { shiftDate, formatYearMonth } from '../utils/date.js';
+import store from '../state/store.js';
+import { buildMonthlyRegister, monthDays } from './monthly-register.js';
+import { registerXlsxBytes } from './register-xlsx.js';
+import { renderRegisterPages, REGISTER_PDF_PAGE } from './register-pdf.js';
 
 export const ExportService = {
   /**
@@ -101,7 +106,74 @@ export const ExportService = {
     const blob = doc.output('blob');
     await _saveFile(blob, filename);
   },
+
+  // ─── 월별 출석부 (프리미엄) ─────────────────────────────────────
+
+  /** 월별 출석부 엑셀(.xlsx) — 학생별 출결 횟수·출석률, 일별 출석 인원 포함 */
+  async exportRegisterXLSX(group, yearMonth) {
+    const { model, labels } = await _registerData(group, yearMonth);
+    const bytes = registerXlsxBytes(model, labels);
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    await _saveFile(blob, _safeFilename(t('export.registerFilename', { name: group.name, ym: yearMonth })) + '.xlsx');
+  },
+
+  /** 월별 출석부 PDF (A4 가로) */
+  async exportRegisterPDF(group, yearMonth) {
+    if (!window.jspdf?.jsPDF) throw new Error(t('export.pdfLibError'));
+    const { model, labels } = await _registerData(group, yearMonth);
+
+    await document.fonts?.ready;
+    const pages = renderRegisterPages(model, labels);
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    pages.forEach((canvas, i) => {
+      if (i > 0) doc.addPage();
+      doc.addImage(canvas, 'PNG', 0, 0, REGISTER_PDF_PAGE.width, REGISTER_PDF_PAGE.height, undefined, 'FAST');
+    });
+    await _saveFile(doc.output('blob'), _safeFilename(t('export.registerFilename', { name: group.name, ym: yearMonth })) + '.pdf');
+  },
 };
+
+/** 월별 출석부 공통 데이터 (구독자만) */
+async function _registerData(group, yearMonth) {
+  // 화면에서 이미 막지만, 다른 경로로 불려도 구독자만 만들 수 있게 한 번 더 확인
+  if (store.get('isPremium') !== true) throw new Error(t('messages.premiumRequired'));
+
+  const days = monthDays(yearMonth);
+  const start = days[0].date;
+  const end = days[days.length - 1].date;
+  const [students, recordMap, closedDates] = await Promise.all([
+    StudentsDB.getByGroup(group.id),
+    AttendanceDB.getByGroupDateRange(group.id, start, end),
+    ClosedDaysDB.getSetByGroupDateRange(group.id, start, end).catch(() => new Set()),
+  ]);
+  const model = buildMonthlyRegister({ students, recordMap, yearMonth, closedDates });
+  const short = {
+    present: t('export.statusShortPresent'),
+    absent:  t('export.statusShortAbsent'),
+    late:    t('export.statusShortLate'),
+    early:   t('export.statusShortEarly'),
+  };
+  const labels = {
+    sheetName:  yearMonth,
+    title:      t('export.registerTitle', { name: group.name, month: formatYearMonth(yearMonth) }),
+    subtitle:   t('export.registerLegend', short),
+    number:     t('export.headerNumber'),
+    name:       t('export.headerName'),
+    rate:       t('export.registerRate'),
+    dailyTotal: t('export.registerDailyTotal'),
+    closedMark: t('export.registerClosed'),
+    weekdays:   getMessages().date.daysShort,
+    short,
+    sumHeads:   ['present', 'late', 'early', 'absent'].map(s => t('status.' + s)),
+  };
+  return { model, labels };
+}
+
+/** 파일 이름에 쓸 수 없는 문자 정리 (반 이름에 / 등이 있어도 저장되게) */
+function _safeFilename(name) {
+  return String(name).replace(/[\\/:*?"<>|]/g, '_').trim() || 'attendance';
+}
 
 // PDF 페이지 레이아웃 (단위: mm)
 const PDF_PX_PER_MM = 8;   // 약 200dpi

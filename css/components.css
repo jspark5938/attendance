@@ -1067,3 +1067,203 @@
   border-bottom-color: #1c1917;
   border-top-color: #1c1917;
 }
+
+/* =========================================
+   STUDENT LIST — PHONE CARDS (group detail)
+   PC는 표(.student-table-wrap), 휴대폰은 카드(.student-mcards)만 보인다.
+   ========================================= */
+
+.student-mcards {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.smc {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.smc-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.smc-name {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.smc-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.smc-schedule { min-width: 0; overflow-wrap: anywhere; }
+.smc-muted    { color: var(--color-text-muted); }
+
+.smc-sub {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.smc-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-border-light);
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+.smc-buttons { display: flex; gap: 4px; flex-shrink: 0; }
+
+.smc-actions .btn { min-height: 36px; }
+
+.smc-phone {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-primary);
+  padding-left: 0;
+}
+
+/* "모든 요일 같은 시간" 체크 */
+.same-time-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text);
+  cursor: pointer;
+  user-select: none;
+  min-height: 32px;
+}
+
+.same-time-toggle input { width: 18px; height: 18px; accent-color: var(--color-primary); margin: 0; }
+
+/* =========================================
+   ONBOARDING (첫 사용 안내)
+   ========================================= */
+
+.onb-card { border: 1.5px solid var(--color-primary); }
+
+.onb-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.onb-steps {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.onb-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.onb-dot {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.5px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.onb-done .onb-dot    { background: var(--color-present); border-color: var(--color-present); color: #fff; }
+.onb-current .onb-dot { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+
+.onb-text { flex: 1; min-width: 0; }
+.onb-title { font-weight: 600; font-size: 14px; }
+.onb-done .onb-title { color: var(--color-text-muted); text-decoration: line-through; }
+.onb-todo .onb-title { color: var(--color-text-muted); }
+.onb-desc { font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+.onb-go { flex-shrink: 0; }
+
+.onb-banner {
+  position: relative;
+  padding-right: 44px !important;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+}
+
+.onb-banner-step {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-primary);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.onb-banner-text { flex: 1; min-width: 160px; font-weight: 600; }
+
+.onb-banner [data-onb-dismiss] {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

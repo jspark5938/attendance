@@ -6,6 +6,8 @@
 import { GroupsDB } from '../db/groups.js';
 import { ExportService } from '../services/export.js';
 import { AdsService, RewardResult } from '../services/ads.js';
+import { PremiumService } from '../services/premium.js';
+import store from '../state/store.js';
 import Toast from '../components/toast.js';
 import { todayStr, shiftMonth, formatYearMonth, getDaysInMonth } from '../utils/date.js';
 import { t } from '../utils/i18n.js';
@@ -17,6 +19,7 @@ export class ExportPage {
     // 내보내기는 한 달 단위. 미래 월은 선택 불가
     this.maxYearMonth = todayStr().slice(0, 7);
     this.yearMonth = this.maxYearMonth;
+    this._unsubPremium = null;
   }
 
   async render() {
@@ -56,7 +59,86 @@ export class ExportPage {
         ${t('export.csvNote')}<br>
         ${t('export.pdfNote')}
       </div>
+      <div id="register-section" style="margin-top:var(--space-6);">${this._registerHtml()}</div>
     `;
+  }
+
+  // ─── 월별 출석부 (프리미엄) ─────────────────────────────────────
+
+  _registerHeader() {
+    return `
+      <div style="display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-3);">
+        <div style="font-size:17px; font-weight:700;">${t('export.registerSectionTitle')}</div>
+        <span class="badge badge-premium">${t('advStats.badge')}</span>
+      </div>`;
+  }
+
+  _registerHtml() {
+    if (!store.get('isPremium')) return this._registerHeader() + this._registerLockedHtml();
+    return this._registerHeader() + `
+      <div class="card">
+        <div class="card-body">
+          <div style="font-size:13px; color:var(--color-text-muted); margin-bottom:var(--space-3);">
+            ${t('export.registerDesc', { month: '<strong id="register-month-label">' + formatYearMonth(this.yearMonth) + '</strong>' })}
+          </div>
+          <div style="display:flex; gap: var(--space-2); flex-wrap:wrap;">
+            <button class="btn btn-primary" id="register-xlsx-btn">${t('export.registerXlsxBtn')}</button>
+            <button class="btn btn-secondary" id="register-pdf-btn">${t('export.registerPdfBtn')}</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /** 무료 사용자: 고급 통계와 같은 잠금 카드 → #/premium */
+  _registerLockedHtml() {
+    const features = [1, 2, 3].map(i => `
+      <div style="display:flex; gap:var(--space-3); align-items:flex-start; text-align:left;">
+        <div style="color:var(--color-primary); font-weight:700;">✓</div>
+        <div>
+          <div style="font-weight:600; font-size:14px;">${t(`export.registerLockF${i}`)}</div>
+          <div style="font-size:12px; color:var(--color-text-muted);">${t(`export.registerLockF${i}Desc`)}</div>
+        </div>
+      </div>`).join('');
+    // 흐린 미리보기는 장식용 가짜 출석부 칸 (실제 데이터 아님)
+    const tones = ['var(--color-present-light)', 'var(--color-present-light)', 'var(--color-absent-light)', 'var(--color-present-light)', 'var(--color-late-light)', 'var(--color-surface-2)'];
+    const preview = Array.from({ length: 4 }, (_, r) => `
+      <div style="display:flex; gap:3px;">${Array.from({ length: 14 }, (_, c) => `<div style="flex:1; height:12px; border-radius:2px; background:${tones[(r * 5 + c * 3) % tones.length]};"></div>`).join('')}</div>`).join('');
+    return `
+      <div class="card" style="position:relative; overflow:hidden;">
+        <div aria-hidden="true" style="display:flex; flex-direction:column; gap:3px; padding:var(--space-4) var(--space-5) 0; filter:blur(2px);">${preview}</div>
+        <div class="card-body" style="text-align:center; display:flex; flex-direction:column; gap:var(--space-3); align-items:center;">
+          <div style="font-size:32px;" aria-hidden="true">🔒</div>
+          <div style="font-size:17px; font-weight:700;">${t('export.registerLockTitle')}</div>
+          <div style="font-size:13px; color:var(--color-text-muted);">${t('export.registerLockDesc')}</div>
+          <div style="display:flex; flex-direction:column; gap:var(--space-3); width:100%; max-width:360px; margin:var(--space-2) 0;">${features}</div>
+          <a href="#/premium" class="btn btn-premium btn-lg" style="width:100%; max-width:360px;">${t('advStats.lockCta')}</a>
+        </div>
+      </div>`;
+  }
+
+  _renderRegister() {
+    const el = document.getElementById('register-section');
+    if (!el) return;
+    el.innerHTML = this._registerHtml();
+    document.getElementById('register-xlsx-btn')?.addEventListener('click', () => this._doRegister('xlsx'));
+    document.getElementById('register-pdf-btn')?.addEventListener('click', () => this._doRegister('pdf'));
+    if (this._busy) this._setBusy(true);
+  }
+
+  /** 구독자 전용이라 광고 없이 바로 만든다 */
+  async _doRegister(type) {
+    if (this._busy) return;
+    if (!store.get('isPremium')) { window.location.hash = '#/premium'; return; }
+    this._setBusy(true);
+    try {
+      if (type === 'xlsx') await ExportService.exportRegisterXLSX(this.group, this.yearMonth);
+      else await ExportService.exportRegisterPDF(this.group, this.yearMonth);
+      Toast.success(t('messages.exportDone'));
+    } catch (e) {
+      Toast.error(t('messages.exportFailed', { msg: e.message }));
+    } finally {
+      this._setBusy(false);
+    }
   }
 
   async mount() {
@@ -64,6 +146,9 @@ export class ExportPage {
     document.getElementById('next-month')?.addEventListener('click', () => this._changeMonth(1));
     document.getElementById('export-csv-btn')?.addEventListener('click', () => this._doExport('csv'));
     document.getElementById('export-pdf-btn')?.addEventListener('click', () => this._doExport('pdf'));
+    this._renderRegister();
+    // 구독 상태가 바뀌면(구매·복원·만료) 월별 출석부 영역만 다시 그린다
+    this._unsubPremium = PremiumService.onChange(() => this._renderRegister());
   }
 
   _changeMonth(delta) {
@@ -71,6 +156,8 @@ export class ExportPage {
     if (next > this.maxYearMonth) return;
     this.yearMonth = next;
     document.getElementById('month-label').textContent = formatYearMonth(this.yearMonth);
+    const regLabel = document.getElementById('register-month-label');
+    if (regLabel) regLabel.textContent = formatYearMonth(this.yearMonth);
     document.getElementById('next-month').disabled = this.yearMonth >= this.maxYearMonth;
   }
 
@@ -107,7 +194,7 @@ export class ExportPage {
   /** 광고 로드·내보내기 중 버튼 중복 클릭 방지 */
   _setBusy(busy) {
     this._busy = busy;
-    ['export-csv-btn', 'export-pdf-btn', 'prev-month'].forEach(id => {
+    ['export-csv-btn', 'export-pdf-btn', 'register-xlsx-btn', 'register-pdf-btn', 'prev-month'].forEach(id => {
       const btn = document.getElementById(id);
       if (btn) btn.disabled = busy;
     });
@@ -115,5 +202,8 @@ export class ExportPage {
     if (nextBtn) nextBtn.disabled = busy || this.yearMonth >= this.maxYearMonth;
   }
 
-  destroy() {}
+  destroy() {
+    this._unsubPremium?.();
+    this._unsubPremium = null;
+  }
 }

@@ -14,6 +14,9 @@ import { escapeHtml } from '../utils/dom.js';
 import { todayStr, formatDateKo, strToDate } from '../utils/date.js';
 import { t, getMessages } from '../utils/i18n.js';
 import { validateStudent, validateContract, parseNameList, NAME_MAX } from '../services/student-input.js';
+import { ageFromBirthYear, BIRTH_YEAR_MIN } from '../services/birth-year.js';
+import { uniformTime, buildClassTime, formatClassTime } from '../services/class-time.js';
+import { OnboardingGuide } from '../components/onboarding.js';
 
 // DB에 저장되는 한글 요일 순서 (변경 금지 — DB 매칭용)
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -24,6 +27,12 @@ function localizeDay(koDay) {
   const dow = KO_DAY_TO_DOW[koDay];
   if (dow === undefined) return koDay;
   return getMessages().date.daysShort[dow] ?? koDay;
+}
+
+/** 출생연도 → "15세 (2011년생)" 형식. 없으면 '' */
+function ageText(birthYear) {
+  const age = ageFromBirthYear(birthYear, new Date().getFullYear());
+  return age === null ? '' : t('groupDetail.ageWithYear', { age, year: birthYear });
 }
 
 const genderLabel = (g) => ({ male: t('groupDetail.genderMale'), female: t('groupDetail.genderFemale'), other: t('groupDetail.genderOther') }[g] || '—');
@@ -72,6 +81,8 @@ export class GroupDetailPage {
           <a href="#/groups/${this.groupId}/stats" class="btn btn-outline btn-sm">${t('groupDetail.statsLink')}</a>
           <a href="#/groups/${this.groupId}/export" class="btn btn-outline btn-sm">${t('groupDetail.exportLink')}</a>
         </div>
+
+        <div id="onboarding-slot"></div>
 
         <!-- 구성원 목록 -->
         <div class="card">
@@ -134,7 +145,7 @@ export class GroupDetailPage {
     }
 
     return `
-      <div style="overflow-x:auto;">
+      <div class="student-table-wrap" style="overflow-x:auto;">
         <table class="student-table" style="width:100%; border-collapse:collapse; font-size: var(--font-size-sm);">
           <thead>
             <tr style="background:var(--color-surface-2);">
@@ -156,6 +167,47 @@ export class GroupDetailPage {
           </tbody>
         </table>
       </div>
+      <!-- 휴대폰: 11칸 표 대신 학생마다 카드 한 장 (CSS가 화면 폭에 따라 둘 중 하나만 보여 줌) -->
+      <ul class="student-mcards">
+        ${filtered.map(s => this._studentCard(s)).join('')}
+      </ul>
+    `;
+  }
+
+  _studentCard(s) {
+    const att = this.todayAttendance[s.id];
+    const days = (s.attendanceDays || []).map(localizeDay).join('·');
+    const time = formatClassTime(s.attendanceDays, s.classTime, localizeDay);
+    const schedule = [days, time].filter(Boolean).join(' · ');
+    const registered = s.registeredAt ? s.registeredAt.slice(0, 10).replace(/-/g, '.') : '';
+    const sub = [
+      ageText(s.birthYear),
+      s.gender ? genderLabel(s.gender) : '',
+      registered ? t('groupDetail.registeredShort', { date: registered }) : '',
+    ].filter(Boolean).join(' · ');
+
+    return `
+      <li class="smc">
+        <div class="smc-top">
+          <span class="student-number">${escapeHtml(String(s.number ?? ''))}</span>
+          <button type="button" class="smc-name view-student-btn" data-id="${s.id}">${escapeHtml(s.name)}</button>
+          ${att
+            ? `<span class="badge badge-${att.status}">${t('status.' + att.status)}</span>`
+            : `<span class="badge badge-none">${t('status.none')}</span>`}
+        </div>
+        <div class="smc-meta">
+          <span class="smc-schedule${schedule ? '' : ' smc-muted'}">${escapeHtml(schedule || t('groupDetail.noSchedule'))}</span>
+          ${this._contractCellHtml(s)}
+        </div>
+        ${sub ? `<div class="smc-sub">${escapeHtml(sub)}</div>` : ''}
+        <div class="smc-actions">
+          ${s.phone ? `<a class="btn btn-ghost btn-sm smc-phone" href="tel:${escapeHtml(s.phone)}">📞 ${escapeHtml(s.phone)}</a>` : '<span></span>'}
+          <div class="smc-buttons">
+            <button type="button" class="btn btn-ghost btn-sm edit-student-btn" data-id="${s.id}" aria-label="${t('common.edit')} ${escapeHtml(s.name)}">✎ ${t('common.edit')}</button>
+            <button type="button" class="btn btn-ghost btn-sm delete-student-btn" data-id="${s.id}" aria-label="${t('common.delete')} ${escapeHtml(s.name)}" style="color:var(--color-absent);">✕</button>
+          </div>
+        </div>
+      </li>
     `;
   }
 
@@ -163,12 +215,7 @@ export class GroupDetailPage {
     const att = this.todayAttendance[s.id];
     const days = (s.attendanceDays || []).map(localizeDay).join('·') || '—';
     const registered = s.registeredAt ? s.registeredAt.slice(0, 10).replace(/-/g, '.') : '—';
-    const timeStr = (() => {
-      if (!s.classTime) return '—';
-      if (typeof s.classTime === 'string') return s.classTime || '—';
-      const parts = (s.attendanceDays || []).filter(d => s.classTime[d]).map(d => `${localizeDay(d)} ${s.classTime[d]}`);
-      return parts.length ? parts.join(' / ') : '—';
-    })();
+    const timeStr = formatClassTime(s.attendanceDays, s.classTime, localizeDay) || '—';
 
     return `
       <tr style="border-top:1px solid var(--color-border-light); transition: background var(--transition-fast);"
@@ -182,7 +229,7 @@ export class GroupDetailPage {
             ${escapeHtml(s.name)}
           </button>
         </td>
-        <td style="${tdStyle()}" class="col-age">${s.age ?? '—'}</td>
+        <td style="${tdStyle()}" class="col-age" title="${s.birthYear ?? ''}">${escapeHtml(ageText(s.birthYear) || '—')}</td>
         <td style="${tdStyle()}" class="col-gender">${genderLabel(s.gender)}</td>
         <td style="${tdStyle('left')}" class="col-phone">${s.phone ? `<a href="tel:${escapeHtml(s.phone)}" style="color:var(--color-primary);">${escapeHtml(s.phone)}</a>` : '—'}</td>
         <td style="${tdStyle('left')}" class="col-days">${escapeHtml(days)}</td>
@@ -206,6 +253,7 @@ export class GroupDetailPage {
 
   async mount() {
     this._loadContractStatus();
+    this._renderOnboarding();
 
     // 구성원 추가 — async 오류가 묻히지 않도록 try/catch 포함
     const onAddClick = async () => {
@@ -469,8 +517,15 @@ export class GroupDetailPage {
         </div>
 
         <div class="form-group" style="margin-bottom:var(--space-3);">
-          <label class="form-label">${t('groupDetail.classTimeLabel')} <span class="form-label-optional">${t('common.optional')}</span></label>
-          <div id="time-inputs-container"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); flex-wrap:wrap;">
+            <label class="form-label" style="margin-bottom:0;">${t('groupDetail.classTimeLabel')} <span class="form-label-optional">${t('common.optional')}</span></label>
+            <label class="same-time-toggle">
+              <input type="checkbox" id="s-same-time" ${this._initialSameTime(s) ? 'checked' : ''}>
+              <span>${t('groupDetail.sameTimeAllDays')}</span>
+            </label>
+          </div>
+          <div id="time-inputs-container" style="margin-top:var(--space-2);"></div>
+          ${s === null && this.group?.defaultTime ? `<div class="form-hint">${t('groupDetail.defaultTimeApplied', { time: this.group.defaultTime })}</div>` : ''}
         </div>
 
         <!-- 나머지는 접어 둠 (입력 오류가 있으면 자동으로 펼침) -->
@@ -494,8 +549,9 @@ export class GroupDetailPage {
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3); margin-bottom:var(--space-3);">
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" for="s-age">${t('groupDetail.colAge')}</label>
-            <input type="number" id="s-age" class="form-input" value="${s?.age ?? ''}" placeholder="${t('groupDetail.agePH')}" min="1" max="120" inputmode="numeric">
+            <label class="form-label" for="s-birth-year">${t('groupDetail.birthYearLabel')}</label>
+            <input type="number" id="s-birth-year" class="form-input" value="${s?.birthYear ?? ''}" placeholder="${t('groupDetail.birthYearPH')}" min="${BIRTH_YEAR_MIN}" max="${new Date().getFullYear()}" inputmode="numeric">
+            <div class="form-hint" id="s-birth-year-hint" aria-live="polite">${escapeHtml(ageText(s?.birthYear))}</div>
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" for="s-gender">${t('groupDetail.colGender')}</label>
@@ -574,6 +630,12 @@ export class GroupDetailPage {
     `;
   }
 
+  /** "모든 요일 같은 시간"의 처음 상태: 추가 화면은 켬, 수정 화면은 요일마다 시간이 같을 때만 켬 */
+  _initialSameTime(s) {
+    if (!s) return true;
+    return uniformTime(s.attendanceDays, s.classTime) !== null;
+  }
+
   /** 요일 버튼 및 요일별 수업시간 입력 바인딩 (모달 열린 직후 호출) */
   _bindFormEvents(s = null) {
     setTimeout(() => {
@@ -587,33 +649,59 @@ export class GroupDetailPage {
       const countStart = document.getElementById('s-count-start');
       if (countStart && !countStart.value) countStart.value = _today;
 
-      // 기존 classTime이 객체면 그대로, 구버전 문자열이면 빈 객체로
+      // 기존 classTime이 객체면 그대로, 구버전 문자열이면 모든 요일에 같은 시간으로
+      const defaultTime = this.group?.defaultTime || '';
       const dayTimes = (typeof s?.classTime === 'object' && s?.classTime !== null)
         ? { ...s.classTime }
         : {};
+      // "모든 요일 같은 시간" 칸의 값: 수정 화면은 기존 공통 시간, 추가 화면은 반 기본 시간
+      let sameTimeValue = s
+        ? (uniformTime(s.attendanceDays, s.classTime) || '')
+        : defaultTime;
 
-      const updateTimeInputs = () => {
-        const daysInput = document.getElementById('s-days');
-        const selectedDays = daysInput?.value ? daysInput.value.split(',').filter(Boolean) : [];
-        const container = document.getElementById('time-inputs-container');
-        if (!container) return;
+      const selectedDays = () => {
+        const v = document.getElementById('s-days')?.value;
+        return v ? v.split(',').filter(Boolean) : [];
+      };
 
-        // 현재 입력값 저장
+      /** 지금 화면에 보이는 시간 입력값을 기억 (모드를 바꾸거나 요일을 고쳐도 잃지 않게) */
+      const rememberInputs = () => {
+        const all = document.getElementById('s-time-all');
+        if (all) sameTimeValue = all.value;
         DAYS.forEach(d => {
           const inp = document.getElementById(`s-time-${d}`);
           if (inp) dayTimes[d] = inp.value;
         });
+      };
 
-        if (!selectedDays.length) {
+      const updateTimeInputs = () => {
+        const container = document.getElementById('time-inputs-container');
+        if (!container) return;
+        rememberInputs();
+        const days = selectedDays();
+        const same = document.getElementById('s-same-time')?.checked;
+
+        if (!days.length) {
           container.innerHTML = `<span style="font-size:13px; color:var(--color-text-muted);">${t('groupDetail.selectDaysFirst')}</span>`;
           return;
         }
 
-        container.innerHTML = selectedDays.map(d => `
+        if (same) {
+          container.innerHTML = `
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:13px; font-weight:700; color:var(--color-text);">${days.map(localizeDay).join('·')}</span>
+              <input type="time" id="s-time-all" class="form-input" aria-label="${t('groupDetail.sameTimeAllDays')}"
+                value="${escapeHtml(sameTimeValue || '')}"
+                style="flex:1; max-width:130px; padding:5px 8px; font-size:13px;">
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = days.map(d => `
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
             <span style="width:36px; font-size:13px; font-weight:700; color:var(--color-text); text-align:center;">${localizeDay(d)}</span>
             <input type="time" id="s-time-${d}" class="form-input"
-              value="${dayTimes[d] || ''}"
+              value="${escapeHtml(dayTimes[d] || sameTimeValue || defaultTime || '')}"
               style="flex:1; max-width:130px; padding:5px 8px; font-size:13px;">
           </div>
         `).join('');
@@ -621,6 +709,29 @@ export class GroupDetailPage {
 
       // 초기 렌더
       updateTimeInputs();
+
+      // "모든 요일 같은 시간" 켜고 끄기
+      document.getElementById('s-same-time')?.addEventListener('change', (e) => {
+        rememberInputs();
+        if (e.target.checked) {
+          // 요일별로 넣던 값이 모두 같으면 그 값을, 아니면 첫 요일 값을 공통 시간으로
+          const days = selectedDays();
+          sameTimeValue = uniformTime(days, dayTimes) || days.map(d => dayTimes[d]).find(Boolean) || sameTimeValue;
+        } else {
+          // 공통 시간을 요일마다 펼쳐 놓고 시작 (이미 요일별 값이 있으면 그대로)
+          selectedDays().forEach(d => { if (!dayTimes[d] && sameTimeValue) dayTimes[d] = sameTimeValue; });
+        }
+        updateTimeInputs();
+      });
+
+      // 출생연도 → 나이 미리 보기
+      const birthInput = document.getElementById('s-birth-year');
+      birthInput?.addEventListener('input', () => {
+        const hint = document.getElementById('s-birth-year-hint');
+        if (!hint) return;
+        const v = birthInput.value;
+        hint.textContent = /^\d{4}$/.test(v) ? ageText(Number(v)) : '';
+      });
 
       // 요일 버튼 토글
       document.querySelectorAll('.day-btn').forEach(btn => {
@@ -722,15 +833,18 @@ export class GroupDetailPage {
   _readForm() {
     const daysRaw = document.getElementById('s-days')?.value || '';
     const attendanceDays = daysRaw ? daysRaw.split(',').filter(Boolean) : [];
-    const classTime = {};
-    attendanceDays.forEach(d => {
-      const val = document.getElementById(`s-time-${d}`)?.value;
-      if (val) classTime[d] = val;
+    const sameTime = !!document.getElementById('s-same-time')?.checked;
+    const perDay = {};
+    attendanceDays.forEach(d => { perDay[d] = document.getElementById(`s-time-${d}`)?.value || ''; });
+    const classTime = buildClassTime(attendanceDays, {
+      sameTime,
+      time: document.getElementById('s-time-all')?.value || '',
+      perDay,
     });
     return {
       name:         document.getElementById('s-name')?.value?.trim(),
       number:       document.getElementById('s-number')?.value,
-      age:          document.getElementById('s-age')?.value || null,
+      birthYear:    document.getElementById('s-birth-year')?.value?.trim() || null,
       gender:       document.getElementById('s-gender')?.value || '',
       phone:        document.getElementById('s-phone')?.value?.trim() || '',
       attendanceDays,
@@ -805,9 +919,11 @@ export class GroupDetailPage {
   /** "저장하고 계속 추가" 후 다음 학생용으로 비우기. 요일·시간·등록일은 같은 반에서 대개 같으므로 유지 */
   async _resetAddForm() {
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-    ['s-name', 's-age', 's-phone', 's-memo', 's-contract-end', 's-contract-total', 's-contract-memo']
+    ['s-name', 's-birth-year', 's-phone', 's-memo', 's-contract-end', 's-contract-total', 's-contract-memo']
       .forEach(id => set(id, ''));
     set('s-gender', '');
+    const hint = document.getElementById('s-birth-year-hint');
+    if (hint) hint.textContent = '';
     set('s-number', await StudentsDB.nextNumber(this.groupId).catch(() => ''));
     document.querySelector('.contract-type-btn[data-type="none"]')?.click();
     this._clearErrors();
@@ -864,12 +980,26 @@ export class GroupDetailPage {
     if (subtitle) subtitle.textContent = `${t('groupDetail.memberCount', { n: this.students.length })} · ${t('groupDetail.todayStatus', { monthDay: formatDateKo(this.today, { monthDay: true }) })}`;
     // 테이블 업데이트
     this._refreshTable();
+    this._renderOnboarding();
+  }
+
+  /** 첫 사용 안내가 끝나지 않았으면 이 반에서 할 다음 단계를 한 줄로 보여 준다 */
+  async _renderOnboarding() {
+    const slot = document.getElementById('onboarding-slot');
+    if (!slot) return;
+    try {
+      const progress = await OnboardingGuide.load();
+      slot.innerHTML = progress ? OnboardingGuide.bannerHtml(progress, { groupId: this.groupId, studentCount: this.students.length }) : '';
+      OnboardingGuide.bind(slot, () => { slot.innerHTML = ''; });
+    } catch (e) {
+      console.warn('[GroupDetail] onboarding failed:', e);
+    }
   }
 
   // ─── 수강 계약 ──────────────────────────────────────────────────
 
   _contractCellHtml(s) {
-    return `<span id="contract-cell-${s.id}">${this._contractCellInner(s.id)}</span>`;
+    return `<span class="contract-cell" data-contract-cell="${s.id}">${this._contractCellInner(s.id)}</span>`;
   }
 
   _contractCellInner(studentId) {
@@ -971,9 +1101,8 @@ export class GroupDetailPage {
       c._remaining = (c.totalCount || 0) - used;
     }
     // Update DOM cells
-    this.students.forEach(s => {
-      const cell = document.getElementById(`contract-cell-${s.id}`);
-      if (cell) cell.innerHTML = this._contractCellInner(s.id);
+    document.querySelectorAll('[data-contract-cell]').forEach(cell => {
+      cell.innerHTML = this._contractCellInner(cell.dataset.contractCell);
     });
   }
 

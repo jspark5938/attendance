@@ -11,6 +11,7 @@ import Toast from '../components/toast.js';
 import Sidebar from '../components/sidebar.js';
 import { escapeHtml } from '../utils/dom.js';
 import { GROUP_COLORS, t } from '../utils/i18n.js';
+import { OnboardingGuide } from '../components/onboarding.js';
 
 export class GroupsPage {
   constructor(params, query, router) {
@@ -164,6 +165,12 @@ export class GroupsPage {
           maxlength="100">
       </div>
       <div class="form-group">
+        <label class="form-label" for="group-default-time">${t('groups.defaultTime')} <span class="form-label-optional">${t('common.optional')}</span></label>
+        <input type="time" id="group-default-time" class="form-input" style="max-width:160px;"
+          value="${escapeHtml(group?.defaultTime || '')}">
+        <div class="form-hint">${t('groups.defaultTimeHint')}</div>
+      </div>
+      <div class="form-group">
         <label class="form-label">${t('groups.color')}</label>
         <div class="color-picker-row" id="color-picker">
           ${colorSwatches}
@@ -177,15 +184,23 @@ export class GroupsPage {
     const name  = document.getElementById('group-name')?.value?.trim();
     const desc  = document.getElementById('group-desc')?.value?.trim();
     const color = document.getElementById('group-color')?.value || GROUP_COLORS[0];
+    const defaultTime = document.getElementById('group-default-time')?.value || '';
 
     // 실패 시 false → 창과 입력 내용 유지 (Modal 참고)
     if (!name) { Toast.error(t('messages.nameRequired')); return false; }
     try {
-      await GroupsDB.create({ name, description: desc, color });
-      Toast.success(t('messages.groupCreated'));
+      // 첫 반이면 바로 그 반으로 이동해 학생 추가로 이어지게 한다 (첫 사용 안내)
+      const isFirst = OnboardingGuide.isActive() && (await GroupsDB.count()) === 0;
+      const group = await GroupsDB.create({ name, description: desc, color, defaultTime });
       Sidebar.refresh();
-      // Re-render page
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      if (isFirst) {
+        Toast.success(t('onboarding.groupCreatedNext'));
+        window.location.hash = `#/groups/${group.id}`;
+      } else {
+        Toast.success(t('messages.groupCreated'));
+        // Re-render page
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }
     } catch (e) { Toast.error(t('messages.saveFailed')); return false; }
   }
 
@@ -193,10 +208,11 @@ export class GroupsPage {
     const name  = document.getElementById('group-name')?.value?.trim();
     const desc  = document.getElementById('group-desc')?.value?.trim();
     const color = document.getElementById('group-color')?.value;
+    const defaultTime = document.getElementById('group-default-time')?.value || '';
 
     if (!name) { Toast.error(t('messages.nameRequired')); return false; }
     try {
-      await GroupsDB.update(id, { name, description: desc, color });
+      await GroupsDB.update(id, { name, description: desc, color, defaultTime });
       Toast.success(t('messages.groupUpdated'));
       Sidebar.refresh();
       window.dispatchEvent(new HashChangeEvent('hashchange'));

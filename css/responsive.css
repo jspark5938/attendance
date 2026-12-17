@@ -126,11 +126,9 @@
     gap: var(--space-2);
   }
 
-  /* Student table: allow horizontal scroll to see all columns (no hiding) */
-  .student-table th,
-  .student-table td {
-    white-space: nowrap;
-  }
+  /* 학생 목록: 휴대폰에서는 11칸 표 대신 카드 목록 */
+  .student-table-wrap { display: none; }
+  .student-mcards { display: flex; }
 
   /* Student search input: full width on mobile */
   #student-search {

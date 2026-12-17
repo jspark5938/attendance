@@ -4,6 +4,7 @@
 
 import { getAll, getByKey, put, del, count } from './database.js';
 import { uuid } from '../utils/date.js';
+import { normalizeTime } from '../services/class-time.js';
 
 export const GroupsDB = {
   /** Get all groups, sorted by createdAt */
@@ -18,13 +19,15 @@ export const GroupsDB = {
   },
 
   /** Create a new group */
-  async create({ name, description = '', color }) {
+  async create({ name, description = '', color, defaultTime = '' }) {
     const now = new Date().toISOString();
     const group = {
       id: uuid(),
       name: name.trim(),
       description: description.trim(),
       color,
+      // 반 기본 수업 시간 (HH:MM, 없으면 '') — 학생 추가 화면에 미리 채움
+      defaultTime: normalizeTime(defaultTime),
       createdAt: now,
       updatedAt: now,
     };
@@ -43,6 +46,7 @@ export const GroupsDB = {
       updatedAt: new Date().toISOString(),
     };
     if (updated.name) updated.name = updated.name.trim();
+    if (fields.defaultTime !== undefined) updated.defaultTime = normalizeTime(fields.defaultTime);
     await put('groups', updated);
     return updated;
   },

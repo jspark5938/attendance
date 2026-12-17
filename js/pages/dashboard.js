@@ -10,6 +10,7 @@ import { getAll, getByKey } from '../db/database.js';
 import { escapeHtml } from '../utils/dom.js';
 import { todayStr, formatDateKo, shiftDate } from '../utils/date.js';
 import { t } from '../utils/i18n.js';
+import { OnboardingGuide } from '../components/onboarding.js';
 
 export class DashboardPage {
   constructor() {
@@ -23,6 +24,7 @@ export class DashboardPage {
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
     const todayDay  = DAY_NAMES[new Date(this.today + 'T00:00:00').getDay()];
 
+    const studentCounts = {};
     const groupStats = await Promise.all(groups.map(async g => {
       const students = await StudentsDB.getByGroup(g.id);
       const attMap = await AttendanceDB.getByGroupDate(g.id, this.today);
@@ -32,6 +34,7 @@ export class DashboardPage {
       const none      = students.length - records.length;
       const scheduled = students.filter(s => !s.attendanceDays?.length || s.attendanceDays.includes(todayDay)).length;
       const rate      = students.length > 0 ? Math.round(present / students.length * 100) : 0;
+      studentCounts[g.id] = students.length;
       return { group: g, students: students.length, present, absent, none, scheduled, rate };
     }));
 
@@ -43,8 +46,16 @@ export class DashboardPage {
     // Load expiring contracts
     const expiringList = await this._loadExpiringContracts(groups);
 
+    // 첫 사용 안내 (끝났거나 닫았으면 null)
+    const onboarding = await OnboardingGuide.load({ groups, studentCounts }).catch(e => {
+      console.warn('[Dashboard] onboarding failed:', e);
+      return null;
+    });
+
     return `
       <div class="page-body">
+        ${onboarding ? `<div id="onboarding-slot" style="margin-bottom: var(--space-5);">${OnboardingGuide.cardHtml(onboarding)}</div>` : ''}
+
         <!-- Overall stats -->
         <div class="stat-cards-grid" style="margin-bottom: var(--space-5);">
           <div class="stat-card">
@@ -73,7 +84,7 @@ export class DashboardPage {
 
         ${expiringList.length > 0 ? this._expiringCard(expiringList) : ''}
 
-        ${groups.length === 0 ? this._emptyGroups() : ''}
+        ${groups.length === 0 && !onboarding ? this._emptyGroups() : ''}
 
         <!-- Group cards with today's status -->
         ${groups.length > 0 ? `
@@ -230,6 +241,14 @@ export class DashboardPage {
     `;
   }
 
-  async mount() {}
+  async mount() {
+    const slot = document.getElementById('onboarding-slot');
+    if (slot) {
+      OnboardingGuide.bind(slot, () => {
+        // 반이 하나도 없을 때 닫으면 원래 빈 화면 안내로 대신한다
+        slot.outerHTML = document.querySelector('.group-card, .list-item') ? '' : this._emptyGroups();
+      });
+    }
+  }
   destroy() {}
 }

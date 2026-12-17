@@ -48,6 +48,10 @@ export function localCount(storeName) {
   return Object.keys(load(storeName)).length;
 }
 
+export function localHasAny(storeName) {
+  return Object.keys(load(storeName)).length > 0;
+}
+
 export function localCountByIndex(storeName, indexName, value) {
   return localGetAllByIndex(storeName, indexName, value).length;
 }

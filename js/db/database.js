@@ -1,11 +1,11 @@
-import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, writeBatch, limit } from 'firebase/firestore';
 import { db, auth } from '../services/firebase.js';
 import { t } from '../utils/i18n.js';
 import {
   localGetAll, localGetByKey, localGetAllByIndex,
   localPut, localDel, localCount, localCountByIndex,
   localPutBulk, localDeleteByIndex,
-  localExportAllData, localImportData, localClear, localHasData,
+  localExportAllData, localImportData, localClear, localHasData, localHasAny,
 } from './localdb.js';
 
 function isLocalMode() { return !auth.currentUser; }
@@ -62,6 +62,13 @@ export async function count(storeName) {
   if (isLocalMode()) return localCount(storeName);
   const snap = await getDocs(coll(storeName));
   return snap.size;
+}
+
+/** 저장소에 기록이 하나라도 있는지 (Firestore에서는 문서 1개만 읽는다) */
+export async function hasAny(storeName) {
+  if (isLocalMode()) return localHasAny(storeName);
+  const snap = await getDocs(query(coll(storeName), limit(1)));
+  return !snap.empty;
 }
 
 export async function countByIndex(storeName, indexName, value) {

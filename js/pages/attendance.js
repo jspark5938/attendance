@@ -13,6 +13,7 @@ import { escapeHtml } from '../utils/dom.js';
 import { todayStr, shiftDate, formatDateKo, isFuture, daysToNextClass } from '../utils/date.js';
 import { STATUS_LIST, t } from '../utils/i18n.js';
 import { ReviewService } from '../services/review.js';
+import { OnboardingGuide } from '../components/onboarding.js';
 
 export class AttendancePage {
   constructor(params, query) {
@@ -31,6 +32,7 @@ export class AttendancePage {
   _noteCheckIn() {
     this._checkedIn = true;
     ReviewService.noteCheckIn();
+    OnboardingGuide.noteAttendance(); // 첫 사용 안내 마지막 단계 완료
   }
 
   async render() {

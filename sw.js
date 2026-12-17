@@ -7,7 +7,7 @@
  * CDN 파일: cache-first (버전 고정 URL).
  */
 
-const CACHE_NAME = 'attendance-app-v14';
+const CACHE_NAME = 'attendance-app-v15';
 
 const SHELL_ASSETS = [
   '/',
@@ -31,6 +31,13 @@ const SHELL_ASSETS = [
   '/js/services/billing.js',
   '/js/services/entitlement.js',
   '/js/services/student-input.js',
+  '/js/services/birth-year.js',
+  '/js/services/class-time.js',
+  '/js/services/onboarding-steps.js',
+  '/js/services/monthly-register.js',
+  '/js/services/xlsx.js',
+  '/js/services/register-xlsx.js',
+  '/js/services/register-pdf.js',
   '/js/services/review.js',
   '/js/services/review-policy.js',
   '/js/services/ads.js',
@@ -42,6 +49,7 @@ const SHELL_ASSETS = [
   '/js/components/toast.js',
   '/js/components/sidebar.js',
   '/js/components/bottom-nav.js',
+  '/js/components/onboarding.js',
   '/js/pages/dashboard.js',
   '/js/pages/groups.js',
   '/js/pages/group-detail.js',

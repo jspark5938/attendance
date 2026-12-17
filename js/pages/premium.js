@@ -73,6 +73,7 @@ export class PremiumPage {
       { icon: '🚫', title: t('subscription.benefitNoAds'),  desc: t('subscription.benefitNoAdsDesc'),  soon: false },
       { icon: '📄', title: t('subscription.benefitExport'), desc: t('subscription.benefitExportDesc'), soon: false },
       { icon: '📊', title: t('subscription.benefitStats'),  desc: t('subscription.benefitStatsDesc'),  soon: false },
+      { icon: '📗', title: t('subscription.benefitRegister'), desc: t('subscription.benefitRegisterDesc'), soon: false },
     ];
     return `
       <div class="card" style="margin-bottom:var(--space-5);">
