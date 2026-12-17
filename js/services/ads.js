@@ -56,10 +56,13 @@ export const AdsService = {
   async init(isPremium) {
     if (isPremium) {
       this.hide();
+      this._clearBannerSpace();
       return;
     }
 
     if (isAndroid) {
+      // 배너가 뜨기 전에 자리를 미리 잡아 화면이 밀리지 않게 한다 (뜨면 실제 높이로 맞춤)
+      this._reserveBannerSpace().catch(() => {});
       await this._initAdMobWithConsent();
     } else {
       this._showAdSense();
@@ -161,15 +164,18 @@ export const AdsService = {
   async setPremium(isPremium) {
     if (isPremium) {
       this.hide();
+      // 자리부터 바로 없앤다 (배너 제거를 기다리지 않음)
+      this._clearBannerSpace();
       if (!isAndroid) return;
       const AdMob = window.Capacitor?.Plugins?.AdMob;
       this._bannerListeners?.forEach(h => Promise.resolve(h).then(x => x?.remove?.()));
       this._bannerListeners = [];
       try { await AdMob?.removeBanner(); } catch (e) { /* 배너가 없으면 무시 */ }
-      this._setOffset(0);
+      this._clearBannerSpace();
       return;
     }
     if (isAndroid) {
+      this._reserveBannerSpace().catch(() => {});
       if (this._admobReady) {
         await this._showBannerWithRetry(window.Capacitor?.Plugins?.AdMob, 0);
       } else {
@@ -215,9 +221,57 @@ export const AdsService = {
     });
   },
 
-  /** --ad-bottom-offset CSS 변수 설정 (body 패딩·모달 높이 일괄 반영) */
+  /**
+   * 배너 자리(높이 = 배너 + 제스처 영역)를 정한다. 실제 적용은 _applyBannerSpace().
+   * 화면 아래 순서: 내비게이션 → 눌리지 않는 8px 여백 → 배너 → 제스처 영역 (css/layout.css)
+   */
   _setOffset(px) {
-    document.documentElement.style.setProperty('--ad-bottom-offset', `${px}px`);
+    this._bannerSpace = Math.max(0, Math.round(px || 0));
+    this._applyBannerSpace();
+  },
+
+  /**
+   * 지금 상태로 --ad-bottom-offset 과 html.has-ad 를 맞춘다.
+   * 프리미엄이거나 배너를 잠시 숨긴 화면(학생 추가 시트·구독 화면)에서는 자리도 0.
+   */
+  _applyBannerSpace() {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const active = !store.get('isPremium') && this._bannerSpace > 0 && !this._suppressed.size;
+    root.style.setProperty('--ad-bottom-offset', `${active ? this._bannerSpace : 0}px`);
+    root.classList.toggle('has-ad', active);
+  },
+
+  _bannerSpace: 0,
+  _suppressed: new Set(),
+
+  /** 배너가 뜨기 전 예상 높이로 자리 확보 (적응형 배너: 폭/6.4, 50~90) */
+  async _reserveBannerSpace() {
+    if (store.get('isPremium') || this._bannerSpace > 0) return;
+    const safeBottom = window.AndroidBridge?.getNavBarHeight?.() ?? (await this._getSafeAreaBottom());
+    const est = Math.min(90, Math.max(50, Math.round((window.innerWidth || 360) / 6.4)));
+    if (store.get('isPremium') || this._bannerSpace > 0) return;
+    this._setOffset(est + safeBottom);
+  },
+
+  /** 배너 자리 없애기 (프리미엄, 동의 거부, 재시도 포기) */
+  _clearBannerSpace() {
+    this._setOffset(0);
+  },
+
+  /**
+   * 특정 화면에서 배너를 잠시 숨긴다 (학생 추가 시트, 구독 화면).
+   * key별로 켜고 끄며, 하나라도 켜져 있으면 숨김.
+   */
+  setSuppressed(key, on) {
+    const had = this._suppressed.size > 0;
+    if (on) this._suppressed.add(key); else this._suppressed.delete(key);
+    const has = this._suppressed.size > 0;
+    this._applyBannerSpace();
+    if (had === has || !isAndroid || store.get('isPremium')) return;
+    const AdMob = window.Capacitor?.Plugins?.AdMob;
+    if (!AdMob) return;
+    (has ? AdMob.hideBanner() : AdMob.resumeBanner()).catch(() => { /* 배너가 아직 없으면 무시 */ });
   },
 
   /** UMP 동의 획득 후 광고를 초기화하는 진입점 (중복 호출 시 같은 Promise 반환) */
@@ -230,6 +284,7 @@ export const AdsService = {
         const canRequestAds = await this._requestConsent(AdMob);
         if (!canRequestAds) {
           console.warn('[AdsService] canRequestAds=false, skipping banner.');
+          this._clearBannerSpace();
           return;
         }
 
@@ -287,6 +342,7 @@ export const AdsService = {
     if (!AdMob || store.get('isPremium')) return;
     if (attempt >= MAX_RETRY) {
       console.warn('[AdsService] Banner failed after max retries, giving up.');
+      this._clearBannerSpace(); // 잡아 둔 자리 반납
       return;
     }
 
@@ -308,13 +364,15 @@ export const AdsService = {
         }
         const height = info?.adSize?.height ?? 60;
         this._setOffset(height + safeBottom);
+        // 배너를 숨겨야 하는 화면에서 뒤늦게 로드되면 바로 숨김
+        if (this._suppressed.size) AdMob.hideBanner().catch(() => {});
       })
     );
 
     this._bannerListeners.push(
       AdMob.addListener('bannerAdFailedToLoad', (error) => {
         console.warn(`[AdsService] Banner load failed (attempt ${attempt + 1}/${MAX_RETRY}):`, error?.message ?? error);
-        this._setOffset(safeBottom);
+        // 재시도하는 동안 자리는 유지 (화면이 위아래로 흔들리지 않게). 포기하면 위에서 반납
         setTimeout(
           () => this._showBannerWithRetry(AdMob, attempt + 1),
           RETRY_DELAY_MS

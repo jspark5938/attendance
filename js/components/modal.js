@@ -14,6 +14,7 @@
 
 import { focusFirst } from '../utils/dom.js';
 import { t } from '../utils/i18n.js';
+import { AdsService } from '../services/ads.js';
 
 const Modal = {
   _backdrop: null,
@@ -44,9 +45,10 @@ const Modal = {
    * @param {boolean} [opts.hideConfirm]
    * @param {Function} [opts.onSecondary]   보조 버튼 동작 (성공해도 창 유지)
    * @param {string} [opts.secondaryText]   보조 버튼 문구 (있을 때만 버튼 표시)
+   * @param {boolean} [opts.hideAds]         열려 있는 동안 하단 배너 숨김 (학생 추가 시트 등)
    */
   open({ title, body, onConfirm, confirmText, cancelText, danger = false, hideCancel = false, hideConfirm = false,
-         onSecondary = null, secondaryText = '' }) {
+         onSecondary = null, secondaryText = '', hideAds = false }) {
     confirmText = confirmText ?? t('modal.confirm');
     cancelText  = cancelText  ?? t('modal.cancel');
     const backdrop = this._getBackdrop();
@@ -60,6 +62,7 @@ const Modal = {
     }
 
     this._openSeq++;
+    AdsService.setSuppressed('modal', !!hideAds);
     this._onConfirm = onConfirm;
     this._onSecondary = onSecondary;
     this._previousFocus = document.activeElement;
@@ -114,6 +117,7 @@ const Modal = {
     if (!backdrop) return;
 
     backdrop.classList.remove('visible');
+    AdsService.setSuppressed('modal', false);
     this._closeTimer = setTimeout(() => {
       this._closeTimer = null;
       backdrop.style.display = 'none';

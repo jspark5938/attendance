@@ -5,13 +5,14 @@
 import { GroupsDB } from '../db/groups.js';
 import { escapeHtml } from '../utils/dom.js';
 import { t } from '../utils/i18n.js';
+import { icon } from './icons.js';
 
 const NAV_ITEMS = [
-  { icon: 'assets/icons/nav-home.png',     labelKey: 'nav.dashboard', hash: '#/' },
-  { icon: 'assets/icons/nav-group.png',    labelKey: 'nav.groupMgmt', hash: '#/groups' },
-  { icon: 'assets/icons/nav-calendar.png', labelKey: 'nav.calendar',  hash: '#/calendar' },
-  { icon: 'assets/icons/nav-stats.png',    labelKey: 'nav.stats',     hash: '#/stats' },
-  { icon: 'assets/icons/nav-settings.png', labelKey: 'nav.settings',  hash: '#/settings' },
+  { icon: 'today',    labelKey: 'nav.today',    hash: '#/' },
+  { icon: 'groups',   labelKey: 'nav.classes',  hash: '#/groups' },
+  { icon: 'calendar', labelKey: 'nav.calendar', hash: '#/calendar' },
+  { icon: 'stats',    labelKey: 'nav.stats',    hash: '#/stats' },
+  { icon: 'settings', labelKey: 'nav.settings', hash: '#/settings' },
 ];
 
 export const Sidebar = {
@@ -39,7 +40,7 @@ export const Sidebar = {
           <a href="${item.hash}"
              class="sidebar-nav-item${this._isActive(item.hash, current) ? ' active' : ''}"
              aria-current="${this._isActive(item.hash, current) ? 'page' : 'false'}">
-            <img class="nav-icon" src="${item.icon}" alt="" aria-hidden="true" width="20" height="20">
+            <span class="nav-icon">${icon(item.icon, { size: 20 })}</span>
             ${escapeHtml(t(item.labelKey))}
           </a>
         `).join('')}

@@ -12,6 +12,7 @@ import Sidebar from '../components/sidebar.js';
 import { escapeHtml } from '../utils/dom.js';
 import { GROUP_COLORS, t } from '../utils/i18n.js';
 import { OnboardingGuide } from '../components/onboarding.js';
+import { icon } from '../components/icons.js';
 
 export class GroupsPage {
   constructor(params, query, router) {
@@ -25,8 +26,9 @@ export class GroupsPage {
     return `
       <div class="page-body">
         ${groups.length === 0 ? this._emptyState() : `
-          <div style="display:flex; justify-content:flex-end; margin-bottom:var(--space-4);">
-            <button class="btn btn-primary" id="add-group-btn">${t('groups.addGroup')}</button>
+          <div class="home-topbar">
+            <h1 class="home-title">${t('nav.classes')}</h1>
+            <button class="btn btn-primary" id="add-group-btn">${icon('plus', { size: 18 })}${t('groups.addGroup').replace(/^\+\s*/, '')}</button>
           </div>
           ${this._groupGrid(groups)}
         `}
@@ -37,7 +39,7 @@ export class GroupsPage {
   _emptyState() {
     return `
       <div class="empty-state">
-        <div class="empty-state-icon">👥</div>
+        <div class="empty-state-icon">${icon('groups', { size: 28 })}</div>
         <div class="empty-state-title">${t('groups.noGroups')}</div>
         <div class="empty-state-desc">${t('groups.noGroupsDesc')}</div>
         <button class="btn btn-primary" id="add-group-empty-btn" style="margin-top: 8px;">${t('groups.addGroupBtn')}</button>
@@ -47,11 +49,11 @@ export class GroupsPage {
 
   _groupGrid(groups) {
     return `
-      <div class="grid-3" id="group-grid">
+      <div class="grid-3 group-grid" id="group-grid">
         ${groups.map(g => this._groupCard(g)).join('')}
         <div class="group-card" id="add-group-card" style="border-style: dashed; display:flex; align-items:center; justify-content:center; min-height:120px; cursor:pointer; color: var(--color-text-muted);" role="button" tabindex="0">
           <div style="text-align:center;">
-            <div style="font-size: var(--font-size-2xl); margin-bottom: 8px;">+</div>
+            <div style="margin-bottom: 8px; display:flex; justify-content:center;">${icon('plus', { size: 24 })}</div>
             <div style="font-size: var(--font-size-sm); font-weight: 600;">${t('groups.addGroupCard')}</div>
           </div>
         </div>
@@ -66,8 +68,8 @@ export class GroupsPage {
           <span class="group-card-color-dot" style="background:${escapeHtml(g.color)}"></span>
           <span class="group-card-name">${escapeHtml(g.name)}</span>
           <div style="display:flex; gap:4px;">
-            <button class="btn btn-ghost btn-icon-sm edit-group-btn" data-id="${g.id}" title="${t('common.edit')}" aria-label="${t('common.edit')}">✎</button>
-            <button class="btn btn-ghost btn-icon-sm delete-group-btn" data-id="${g.id}" title="${t('common.delete')}" aria-label="${t('common.delete')}" style="color: var(--color-absent);">✕</button>
+            <button class="btn btn-ghost btn-icon-sm edit-group-btn" data-id="${g.id}" title="${t('common.edit')}" aria-label="${t('common.edit')}">${icon('edit', { size: 18 })}</button>
+            <button class="btn btn-ghost btn-icon-sm delete-group-btn" data-id="${g.id}" title="${t('common.delete')}" aria-label="${t('common.delete')}" style="color: var(--color-absent);">${icon('trash', { size: 18 })}</button>
           </div>
         </div>
         ${g.description ? `<div class="group-card-desc">${escapeHtml(g.description)}</div>` : ''}

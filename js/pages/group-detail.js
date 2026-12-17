@@ -17,6 +17,8 @@ import { validateStudent, validateContract, parseNameList, NAME_MAX } from '../s
 import { ageFromBirthYear, BIRTH_YEAR_MIN } from '../services/birth-year.js';
 import { uniformTime, buildClassTime, formatClassTime } from '../services/class-time.js';
 import { OnboardingGuide } from '../components/onboarding.js';
+import { icon } from '../components/icons.js';
+import { subTopbar } from '../components/topbar.js';
 
 // DB에 저장되는 한글 요일 순서 (변경 금지 — DB 매칭용)
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -53,7 +55,7 @@ export class GroupDetailPage {
 
     if (!this.group) {
       return `<div class="page-body"><div class="empty-state">
-        <div class="empty-state-icon">⚠</div>
+        <div class="empty-state-icon">${icon('alert', { size: 28 })}</div>
         <div class="empty-state-title">${t('common.groupNotFound')}</div>
         <div class="empty-state-desc"><a href="#/groups">${t('groupDetail.backToGroups')}</a></div>
       </div></div>`;
@@ -66,6 +68,7 @@ export class GroupDetailPage {
 
     return `
       <div class="page-body">
+        ${subTopbar({ backHref: '#/groups', title: this.group.name })}
         <!-- 오늘 출석 요약 -->
         <div class="stat-cards-grid" style="margin-bottom: var(--space-5);">
           ${this._summaryCard(t('status.present'), summary.present, 'var(--color-present)')}
@@ -76,10 +79,10 @@ export class GroupDetailPage {
 
         <!-- 빠른 이동 -->
         <div style="display:flex; gap:8px; margin-bottom: var(--space-5); flex-wrap:wrap;">
-          <a href="#/groups/${this.groupId}/attend" class="btn btn-outline btn-sm">${t('groupDetail.attendLink')}</a>
-          <a href="#/groups/${this.groupId}/calendar" class="btn btn-outline btn-sm">${t('groupDetail.calendarLink')}</a>
-          <a href="#/groups/${this.groupId}/stats" class="btn btn-outline btn-sm">${t('groupDetail.statsLink')}</a>
-          <a href="#/groups/${this.groupId}/export" class="btn btn-outline btn-sm">${t('groupDetail.exportLink')}</a>
+          <a href="#/groups/${this.groupId}/attend" class="btn btn-outline btn-sm">${icon('clipboard', { size: 16 })}${t('groupDetail.attendLink')}</a>
+          <a href="#/groups/${this.groupId}/calendar" class="btn btn-outline btn-sm">${icon('calendar', { size: 16 })}${t('groupDetail.calendarLink')}</a>
+          <a href="#/groups/${this.groupId}/stats" class="btn btn-outline btn-sm">${icon('stats', { size: 16 })}${t('groupDetail.statsLink')}</a>
+          <a href="#/groups/${this.groupId}/export" class="btn btn-outline btn-sm">${icon('download', { size: 16 })}${t('groupDetail.exportLink')}</a>
         </div>
 
         <div id="onboarding-slot"></div>
@@ -122,7 +125,7 @@ export class GroupDetailPage {
   _emptyStudents() {
     return `
       <div class="empty-state" style="padding: var(--space-10);">
-        <div class="empty-state-icon">👤</div>
+        <div class="empty-state-icon">${icon('user', { size: 28 })}</div>
         <div class="empty-state-title">${t('groupDetail.noMembers')}</div>
         <div class="empty-state-desc">${t('groupDetail.noMembersDesc')}</div>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top: 8px;">
@@ -201,10 +204,10 @@ export class GroupDetailPage {
         </div>
         ${sub ? `<div class="smc-sub">${escapeHtml(sub)}</div>` : ''}
         <div class="smc-actions">
-          ${s.phone ? `<a class="btn btn-ghost btn-sm smc-phone" href="tel:${escapeHtml(s.phone)}">📞 ${escapeHtml(s.phone)}</a>` : '<span></span>'}
+          ${s.phone ? `<a class="btn btn-ghost btn-sm smc-phone" href="tel:${escapeHtml(s.phone)}">${icon('phone', { size: 16 })} ${escapeHtml(s.phone)}</a>` : '<span></span>'}
           <div class="smc-buttons">
-            <button type="button" class="btn btn-ghost btn-sm edit-student-btn" data-id="${s.id}" aria-label="${t('common.edit')} ${escapeHtml(s.name)}">✎ ${t('common.edit')}</button>
-            <button type="button" class="btn btn-ghost btn-sm delete-student-btn" data-id="${s.id}" aria-label="${t('common.delete')} ${escapeHtml(s.name)}" style="color:var(--color-absent);">✕</button>
+            <button type="button" class="btn btn-ghost btn-sm edit-student-btn" data-id="${s.id}" aria-label="${t('common.edit')} ${escapeHtml(s.name)}">${icon('edit', { size: 16 })} ${t('common.edit')}</button>
+            <button type="button" class="btn btn-ghost btn-sm delete-student-btn" data-id="${s.id}" aria-label="${t('common.delete')} ${escapeHtml(s.name)}" style="color:var(--color-absent);">${icon('trash', { size: 18 })}</button>
           </div>
         </div>
       </li>
@@ -243,8 +246,8 @@ export class GroupDetailPage {
         </td>
         <td style="${tdStyle()}">
           <div style="display:flex; gap:4px; justify-content:center;">
-            <button class="btn btn-ghost btn-icon-sm edit-student-btn" data-id="${s.id}" title="${t('common.edit')}">✎</button>
-            <button class="btn btn-ghost btn-icon-sm delete-student-btn" data-id="${s.id}" title="${t('common.delete')}" style="color:var(--color-absent);">✕</button>
+            <button class="btn btn-ghost btn-icon-sm edit-student-btn" data-id="${s.id}" title="${t('common.edit')}" aria-label="${t('common.edit')}">${icon('edit', { size: 18 })}</button>
+            <button class="btn btn-ghost btn-icon-sm delete-student-btn" data-id="${s.id}" title="${t('common.delete')}" aria-label="${t('common.delete')}" style="color:var(--color-absent);">${icon('trash', { size: 18 })}</button>
           </div>
         </td>
       </tr>
@@ -393,6 +396,7 @@ export class GroupDetailPage {
     const nextNum = await StudentsDB.nextNumber(this.groupId);
     Modal.open({
       title: t('groupDetail.addTitle'),
+      hideAds: true,
       body: this._studentForm(null, nextNum),
       confirmText: t('common.add'),
       onConfirm: () => this._submitAdd(),
@@ -407,6 +411,7 @@ export class GroupDetailPage {
   _openBulkAdd() {
     Modal.open({
       title: t('groupDetail.bulkAddTitle'),
+      hideAds: true,
       body: `
         <p class="form-hint" style="margin-bottom:var(--space-3); white-space:pre-line;">${t('groupDetail.bulkAddDesc', { n: NAME_MAX })}</p>
         <div class="form-group" style="margin-bottom:var(--space-2);">
@@ -478,6 +483,7 @@ export class GroupDetailPage {
     if (!student) return;
     Modal.open({
       title: t('groupDetail.editTitle'),
+      hideAds: true,
       body: this._studentForm(student),
       confirmText: t('common.save'),
       onConfirm: () => this._submitEdit(id),
@@ -1164,7 +1170,7 @@ export class GroupDetailPage {
                 </span>
                 ${c.memo ? `<div style="color:var(--color-text-muted); font-size:var(--font-size-xs); margin-top:2px;">${escapeHtml(c.memo)}</div>` : ''}
               </div>
-              <button class="btn btn-ghost btn-icon-sm del-contract-btn" data-id="${c.id}" title="${t('common.delete')}" style="color:var(--color-absent); flex-shrink:0;">✕</button>
+              <button class="btn btn-ghost btn-icon-sm del-contract-btn" data-id="${c.id}" title="${t('common.delete')}" aria-label="${t('common.delete')}" style="color:var(--color-absent); flex-shrink:0;">${icon('trash', { size: 18 })}</button>
             </div>
           `).join('')}
         </div>`;
@@ -1183,7 +1189,7 @@ export class GroupDetailPage {
               </div>
               <div style="display:flex; gap:4px; align-items:center;">
                 <span style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('groupDetail.contractEndedLabel')}</span>
-                <button class="btn btn-ghost btn-icon-sm del-contract-btn" data-id="${c.id}" title="${t('common.delete')}" style="color:var(--color-absent);">✕</button>
+                <button class="btn btn-ghost btn-icon-sm del-contract-btn" data-id="${c.id}" title="${t('common.delete')}" aria-label="${t('common.delete')}" style="color:var(--color-absent);">${icon('trash', { size: 18 })}</button>
               </div>
             </div>
           `).join('')}

@@ -14,6 +14,8 @@ import { HolidayService } from '../services/holidays.js';
 import Modal from '../components/modal.js';
 import Toast from '../components/toast.js';
 import { t, getMessages, getLocale } from '../utils/i18n.js';
+import { icon } from '../components/icons.js';
+import { subTopbar } from '../components/topbar.js';
 
 // Korean day abbreviations — used for DB data matching, must NOT be translated
 const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
@@ -31,16 +33,17 @@ export class CalendarPage {
   async render() {
     this.group = await GroupsDB.get(this.groupId);
     if (!this.group) {
-      return `<div class="page-body"><div class="empty-state"><div class="empty-state-icon">⚠</div><div class="empty-state-title">${t('common.groupNotFound')}</div></div></div>`;
+      return `<div class="page-body"><div class="empty-state"><div class="empty-state-icon">${icon('alert', { size: 28 })}</div><div class="empty-state-title">${t('common.groupNotFound')}</div></div></div>`;
     }
     this.students = await StudentsDB.getByGroup(this.groupId);
 
     return `
       <div class="page-body">
+        ${subTopbar({ backHref: '#/groups/' + this.groupId, title: t('calendar.title'), sub: this.group.name })}
         <div class="date-nav" id="month-nav" style="justify-content:center; margin-bottom: var(--space-3);">
-          <button class="date-nav-btn" id="prev-month">←</button>
+          <button class="date-nav-btn" id="prev-month" aria-label="${t('common.prevMonth')}">${icon('chevronLeft', { size: 22 })}</button>
           <span class="date-nav-label" id="month-label">${formatYearMonth(this.yearMonth)}</span>
-          <button class="date-nav-btn" id="next-month">→</button>
+          <button class="date-nav-btn" id="next-month" aria-label="${t('common.nextMonth')}">${icon('chevronRight', { size: 22 })}</button>
         </div>
         <div class="card">
           <div class="card-body" id="calendar-container">
@@ -258,8 +261,8 @@ export class CalendarPage {
             <button class="btn btn-ghost edit-att-btn"
               data-student-id="${student.id}"
               title="출석 수정"
-              style="font-size:var(--font-size-xs); padding:2px 8px; color:var(--color-text-muted); border:1px solid var(--color-border); border-radius:var(--radius-full); flex-shrink:0;">
-              ✎
+              style="font-size:var(--font-size-xs); padding:2px 8px; color:var(--color-text-muted); border:1px solid var(--color-border); border-radius:var(--radius-full); flex-shrink:0;" aria-label="${t('common.edit')}">
+              ${icon('edit', { size: 16 })}
             </button>
           ` : ''}
         </div>

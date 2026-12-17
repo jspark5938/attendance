@@ -10,6 +10,12 @@
   /* Show bottom nav, hide sidebar */
   .sidebar { display: none !important; }
   .bottom-nav { display: flex !important; }
+  html.has-ad .ad-gap { display: block; }
+
+  /* 화면 아래를 가리는 높이 = 내비게이션 + (여백 + 배너 + 제스처 영역 | 제스처 영역) */
+  :root {
+    --chrome-bottom: calc(var(--nav-bottom) + var(--bottom-nav-height) + var(--nav-pad-bottom));
+  }
   /* Main content: no left margin */
   .main-content {
     margin-left: 0;
@@ -49,23 +55,18 @@
     max-width: 100%;
   }
 
-  /* Push page content below fixed tab bar + status bar */
+  /* 위쪽 탭이 없어졌으므로 상태 표시줄만큼만 띄운다 */
   #app-content {
-    padding-top: calc(56px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
   }
 
-  /* Sticky page-header should sit below the fixed tab bar */
   .page-header {
     padding: var(--space-3) var(--space-4);
-    top: calc(56px + env(safe-area-inset-top));
+    top: env(safe-area-inset-top);
   }
 
   .page-body {
     padding: var(--space-4);
-  }
-
-  #toast-container {
-    bottom: var(--space-6);
   }
 
   /* Grids collapse to 1 or 2 columns */
@@ -104,12 +105,6 @@
     font-size: var(--font-size-sm);
   }
 
-  /* Date nav buttons: larger touch target */
-  .date-nav-btn {
-    width: 40px;
-    height: 40px;
-  }
-
   /* Stat cards: 2 columns */
   .stat-cards-grid {
     grid-template-columns: repeat(2, 1fr) !important;
@@ -125,6 +120,9 @@
     flex-wrap: wrap;
     gap: var(--space-2);
   }
+
+  /* 반 목록: 한 줄에 한 반 (이름이 세로로 쪼개지지 않게) */
+  .group-grid { grid-template-columns: 1fr !important; }
 
   /* 학생 목록: 휴대폰에서는 11칸 표 대신 카드 목록 */
   .student-table-wrap { display: none; }
@@ -277,6 +275,10 @@
   /* Force mobile nav layout */
   .sidebar { display: none !important; }
   .bottom-nav { display: flex !important; }
+  html.has-ad .ad-gap { display: block; }
+  :root {
+    --chrome-bottom: calc(var(--nav-bottom) + var(--bottom-nav-height) + var(--nav-pad-bottom));
+  }
 
   /* Reset sidebar offset */
   .main-content {
@@ -285,24 +287,19 @@
     width: 100%;
   }
 
-  /* Push content below fixed tab bar + status bar */
   #app-content {
-    padding-top: calc(56px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
     overflow-x: clip;
     max-width: 100%;
     width: 100%;
   }
 
   .page-header {
-    top: calc(56px + env(safe-area-inset-top));
+    top: env(safe-area-inset-top);
   }
 
   .page-body {
     padding: var(--space-3) var(--space-4);
-  }
-
-  #toast-container {
-    bottom: var(--space-4);
   }
 
   /* Keep cards from overflowing in landscape */

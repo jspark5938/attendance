@@ -26,8 +26,8 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   width: 100%;
-  /* 하단 배너 광고 + 시스템 바 높이만큼 스크롤 여백 확보 */
-  padding-bottom: var(--ad-bottom-offset, 0px);
+  /* 하단 내비게이션·배너·시스템 바에 마지막 항목이 가리지 않게 */
+  padding-bottom: calc(var(--chrome-bottom) + var(--space-4));
 }
 
 /* App container: sidebar + main */
@@ -101,15 +101,10 @@ body {
 }
 
 .sidebar-nav-item .nav-icon {
+  display: flex;
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  object-fit: contain;
-  opacity: 0.6;
-}
-
-.sidebar-nav-item.active .nav-icon {
-  opacity: 1;
 }
 
 .sidebar-group-list {
@@ -222,32 +217,43 @@ body {
 }
 
 /* =========================================
-   BOTTOM NAV (Mobile only — hidden on PC)
+   BOTTOM NAV (휴대폰) + 배너 광고 자리
+   화면 아래에서 위로: 제스처 영역 → 배너 → 눌리지 않는 8px 여백 → 내비게이션
+   --ad-bottom-offset = 배너 + 제스처 영역 (js/services/ads.js가 설정, 배너 없으면 0)
+   --chrome-bottom    = 화면 아래를 가리는 전체 높이 (본문 여백·떠 있는 버튼·토스트 기준)
    ========================================= */
+
+:root {
+  --ad-bottom-offset: 0px;
+  --nav-bottom: 0px;
+  --nav-pad-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-visible: 0px;
+  --chrome-bottom: var(--ad-bottom-offset);
+}
+
+html.has-ad {
+  --nav-bottom: calc(var(--ad-bottom-offset) + var(--nav-ad-gap));
+  --nav-pad-bottom: 0px;
+}
 
 .bottom-nav {
   display: none;
   position: fixed;
-  top: env(safe-area-inset-top);
   left: 0;
   right: 0;
-  height: 56px;
+  bottom: var(--nav-bottom);
+  height: calc(var(--bottom-nav-height) + var(--nav-pad-bottom));
+  padding-bottom: var(--nav-pad-bottom);
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border);
   z-index: var(--z-bottom-nav);
-  padding: 0;
 }
 
 .bottom-nav-inner {
   display: flex;
-  height: 100%;
+  width: 100%;
+  height: var(--bottom-nav-height);
   align-items: stretch;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.bottom-nav-inner::-webkit-scrollbar {
-  display: none;
 }
 
 .bottom-nav-item {
@@ -256,36 +262,24 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
+  min-height: var(--tap-min);
   text-decoration: none;
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  border: none;
-  background: none;
-  min-width: 64px;
-  position: relative;
-  transition: color var(--transition-fast);
   -webkit-tap-highlight-color: transparent;
-  padding: 0 4px;
+  transition: color var(--transition-fast);
 }
 
-.bottom-nav-item::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 20%;
-  right: 20%;
-  height: 2px;
-  background: var(--color-primary);
-  border-radius: var(--radius-full) var(--radius-full) 0 0;
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.bottom-nav-item:active {
-  background: var(--color-surface-2);
+.bottom-nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 30px;
+  border-radius: var(--radius-chip);
+  transition: background var(--transition-fast);
 }
 
 .bottom-nav-item.active {
@@ -293,27 +287,46 @@ body {
   font-weight: var(--font-weight-semibold);
 }
 
-.bottom-nav-item.active::after {
-  opacity: 1;
-}
-
-.bottom-nav-icon {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  opacity: 0.5;
-}
-
 .bottom-nav-item.active .bottom-nav-icon {
-  opacity: 1;
+  background: var(--color-primary-light);
+}
+
+.bottom-nav-item:active .bottom-nav-icon {
+  background: var(--color-surface-2);
 }
 
 .bottom-nav-label {
   font-size: var(--font-size-xs);
-  line-height: 1;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
+/* 내비게이션과 배너 사이 8px — 눌러도 아무 일도 일어나지 않는 영역 */
+.ad-gap {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--ad-bottom-offset);
+  height: var(--nav-ad-gap);
+  background: var(--color-bg);
+  z-index: var(--z-bottom-nav);
+}
+
+/* 배너가 뜰 자리. 네이티브 배너가 이 위를 덮는다 (로드 전에도 자리 유지) */
+.ad-slot {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--ad-bottom-offset);
+  background: var(--color-surface-2);
+  border-top: 1px solid var(--color-border);
+  z-index: var(--z-bottom-nav);
+}
+
+html.has-ad .ad-slot { display: block; }
 
 /* =========================================
    TOAST CONTAINER
@@ -321,7 +334,7 @@ body {
 
 #toast-container {
   position: fixed;
-  bottom: var(--space-6);
+  bottom: calc(var(--chrome-bottom) + var(--space-4));
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-toast);
@@ -346,7 +359,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  padding-bottom: calc(var(--space-4) + var(--ad-bottom-offset, 0px));
+  padding-bottom: calc(var(--space-4) + var(--ad-bottom-offset));
   opacity: 0;
   transition: opacity var(--transition-base);
 }
@@ -361,7 +374,7 @@ body {
   box-shadow: var(--shadow-lg);
   width: 100%;
   max-width: 480px;
-  max-height: calc(90vh - var(--ad-bottom-offset, 0px));
+  max-height: calc(90vh - var(--ad-bottom-offset));
   overflow-y: auto;
   transform: scale(0.95) translateY(8px);
   transition: transform var(--transition-base);
@@ -385,8 +398,8 @@ body {
 }
 
 .modal-close {
-  width: 32px;
-  height: 32px;
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: var(--radius-full);
   border: none;
   background: var(--color-surface-2);

@@ -11,6 +11,7 @@ import { escapeHtml } from '../utils/dom.js';
 import { todayStr, formatDateKo, shiftDate } from '../utils/date.js';
 import { t } from '../utils/i18n.js';
 import { OnboardingGuide } from '../components/onboarding.js';
+import { icon } from '../components/icons.js';
 
 export class DashboardPage {
   constructor() {
@@ -54,6 +55,13 @@ export class DashboardPage {
 
     return `
       <div class="page-body">
+        <div class="home-topbar">
+          <div>
+            <h1 class="home-title">${t('nav.today')}</h1>
+            <div class="home-date">${escapeHtml(formatDateKo(this.today))}</div>
+          </div>
+          <a href="#/settings" class="btn btn-ghost btn-icon home-settings" aria-label="${t('nav.settings')}" title="${t('nav.settings')}">${icon('settings', { size: 24 })}</a>
+        </div>
         ${onboarding ? `<div id="onboarding-slot" style="margin-bottom: var(--space-5);">${OnboardingGuide.cardHtml(onboarding)}</div>` : ''}
 
         <!-- Overall stats -->
@@ -202,7 +210,7 @@ export class DashboardPage {
   _emptyGroups() {
     return `
       <div class="empty-state" style="padding: var(--space-10) var(--space-6);">
-        <div class="empty-state-icon">👋</div>
+        <div class="empty-state-icon">${icon('hand', { size: 28 })}</div>
         <div class="empty-state-title">${t('dashboard.welcome')}</div>
         <div class="empty-state-desc">${t('dashboard.welcomeDesc')}</div>
         <a href="#/groups" class="btn btn-primary" style="margin-top: 12px;">${t('dashboard.firstGroup')}</a>

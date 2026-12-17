@@ -12,8 +12,10 @@ import Toast from '../components/toast.js';
 import { escapeHtml } from '../utils/dom.js';
 import { todayStr, shiftDate, formatDateKo, isFuture, daysToNextClass } from '../utils/date.js';
 import { STATUS_LIST, t } from '../utils/i18n.js';
+import { icon } from '../components/icons.js';
 import { ReviewService } from '../services/review.js';
 import { OnboardingGuide } from '../components/onboarding.js';
+import { subTopbar } from '../components/topbar.js';
 
 export class AttendancePage {
   constructor(params, query) {
@@ -39,7 +41,7 @@ export class AttendancePage {
     this.group = await GroupsDB.get(this.groupId);
     if (!this.group) {
       return `<div class="page-body"><div class="empty-state">
-        <div class="empty-state-icon">⚠</div>
+        <div class="empty-state-icon">${icon('alert', { size: 28 })}</div>
         <div class="empty-state-title">${t('common.groupNotFound')}</div>
       </div></div>`;
     }
@@ -59,11 +61,12 @@ export class AttendancePage {
 
     return `
       <div class="page-body">
+        ${subTopbar({ backHref: '#/groups/' + this.groupId, title: t('attendance.title'), sub: this.group.name })}
         <!-- Date navigator -->
         <div class="date-nav" style="justify-content:center; margin-bottom:var(--space-4);">
-          <button class="date-nav-btn" id="prev-date" aria-label="${t('attendance.prevDay')}">←</button>
+          <button class="date-nav-btn" id="prev-date" aria-label="${t('attendance.prevDay')}">${icon('chevronLeft', { size: 22 })}</button>
           <button class="date-nav-label" id="date-picker-trigger" title="${t('attendance.pickDate')}">${formatDateKo(this.date, { short: true })}</button>
-          <button class="date-nav-btn" id="next-date" aria-label="${t('attendance.nextDay')}">→</button>
+          <button class="date-nav-btn" id="next-date" aria-label="${t('attendance.nextDay')}">${icon('chevronRight', { size: 22 })}</button>
         </div>
 
         <!-- Summary bar -->
@@ -97,7 +100,7 @@ export class AttendancePage {
         <!-- Student cards -->
         <div id="student-attendance-list" style="display:flex; flex-direction:column; gap: var(--space-2); margin-top: var(--space-3);">
           ${this.students.length === 0
-            ? `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-title">${t('attendance.noStudents')}</div><div class="empty-state-desc"><a href="#/groups/${this.groupId}">${t('attendance.addStudents')}</a></div></div>`
+            ? `<div class="empty-state"><div class="empty-state-icon">${icon('clipboard', { size: 28 })}</div><div class="empty-state-title">${t('attendance.noStudents')}</div><div class="empty-state-desc"><a href="#/groups/${this.groupId}">${t('attendance.addStudents')}</a></div></div>`
             : this._renderGroupedList()
           }
         </div>

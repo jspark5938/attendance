@@ -11,6 +11,8 @@ import { readLegacyIndexedDB, hasLegacyData } from '../services/migration.js';
 import { t, getLocale, setLocale } from '../utils/i18n.js';
 import AdsService from '../services/ads.js';
 import store from '../state/store.js';
+import { icon } from '../components/icons.js';
+import { subTopbar } from '../components/topbar.js';
 
 export class SettingsPage {
   constructor() {
@@ -55,6 +57,7 @@ export class SettingsPage {
 
     return `
       <div class="page-body">
+        ${subTopbar({ backHref: '#/', title: t('nav.settings') })}
 
         <!-- User profile / Guest mode -->
         <div class="card" style="margin-bottom: var(--space-4);">
@@ -64,7 +67,7 @@ export class SettingsPage {
           <div class="card-body">
             ${isGuest ? `
               <div style="display:flex; align-items:center; gap:var(--space-3); margin-bottom:var(--space-4); padding:var(--space-3); background:var(--color-surface-2); border-radius:var(--radius-md);">
-                <div style="font-size:var(--font-size-2xl);">👤</div>
+                <div style="color:var(--color-text-muted);">${icon('user', { size: 26 })}</div>
                 <div>
                   <div style="font-weight:700; font-size:var(--font-size-base);">${t('settings.localMode')}</div>
                   <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('settings.localModeDesc')}</div>

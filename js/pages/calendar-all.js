@@ -13,6 +13,7 @@ import { escapeHtml } from '../utils/dom.js';
 import { todayStr, shiftMonth, formatYearMonth, getDaysInMonth, daysToNextClass } from '../utils/date.js';
 import { HolidayService } from '../services/holidays.js';
 import { t, getMessages, getLocale } from '../utils/i18n.js';
+import { icon } from '../components/icons.js';
 import Modal from '../components/modal.js';
 import Toast from '../components/toast.js';
 
@@ -29,9 +30,9 @@ export class CalendarAllPage {
     return `
       <div class="page-body">
         <div class="date-nav" style="justify-content:center; margin-bottom: var(--space-3);">
-          <button class="date-nav-btn" id="prev-month">←</button>
+          <button class="date-nav-btn" id="prev-month" aria-label="${t('common.prevMonth')}">${icon('chevronLeft', { size: 22 })}</button>
           <span class="date-nav-label" id="month-label">${formatYearMonth(this.yearMonth)}</span>
-          <button class="date-nav-btn" id="next-month">→</button>
+          <button class="date-nav-btn" id="next-month" aria-label="${t('common.nextMonth')}">${icon('chevronRight', { size: 22 })}</button>
         </div>
         <div id="cal-filter" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:var(--space-4);"></div>
         <div class="card">
@@ -130,7 +131,7 @@ export class CalendarAllPage {
 
     if (this.groups.length === 0) {
       container.innerHTML = `<div class="empty-state">
-        <div class="empty-state-icon">📅</div>
+        <div class="empty-state-icon">${icon('calendar', { size: 28 })}</div>
         <div class="empty-state-title">${t('groups.noGroups')}</div>
         <div class="empty-state-desc"><a href="#/groups">${t('groups.addGroupBtn')}</a></div>
       </div>`;

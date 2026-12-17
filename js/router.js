@@ -10,6 +10,7 @@
  */
 
 import { t } from './utils/i18n.js';
+import { icon } from './components/icons.js';
 
 export class Router {
   constructor() {
@@ -125,7 +126,7 @@ export class Router {
         if (this._container) {
           this._container.innerHTML = `
             <div class="empty-state">
-              <div class="empty-state-icon">⚠</div>
+              <div class="empty-state-icon">${icon('alert', { size: 28 })}</div>
               <div class="empty-state-title">${t('messages.pageLoadFailed')}</div>
               <div class="empty-state-desc">${e.message || t('messages.unknownError')}</div>
             </div>`;
@@ -138,7 +139,7 @@ export class Router {
     if (this._container) {
       this._container.innerHTML = `
         <div class="empty-state">
-          <div class="empty-state-icon">🔍</div>
+          <div class="empty-state-icon">${icon('search', { size: 28 })}</div>
           <div class="empty-state-title">${t('messages.pageNotFound')}</div>
           <div class="empty-state-desc"><a href="#/">${t('messages.goHome')}</a></div>
         </div>`;

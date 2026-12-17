@@ -14,7 +14,9 @@ import {
 import store from '../state/store.js';
 import { escapeHtml } from '../utils/dom.js';
 import { todayStr, shiftMonth, formatYearMonth, getDaysInMonth, formatDate } from '../utils/date.js';
+import { subTopbar } from '../components/topbar.js';
 import { t, getMessages } from '../utils/i18n.js';
+import { icon } from '../components/icons.js';
 import { cssVar, withAlpha } from '../utils/theme.js';
 
 export class StatisticsPage {
@@ -31,15 +33,16 @@ export class StatisticsPage {
   async render() {
     this.group = await GroupsDB.get(this.groupId);
     if (!this.group) {
-      return `<div class="page-body"><div class="empty-state"><div class="empty-state-icon">⚠</div><div class="empty-state-title">${t('common.groupNotFound')}</div></div></div>`;
+      return `<div class="page-body"><div class="empty-state"><div class="empty-state-icon">${icon('alert', { size: 28 })}</div><div class="empty-state-title">${t('common.groupNotFound')}</div></div></div>`;
     }
 
     return `
       <div class="page-body">
+        ${subTopbar({ backHref: '#/groups/' + this.groupId, title: t('statistics.title'), sub: this.group.name })}
         <div class="date-nav" style="justify-content:center; margin-bottom:var(--space-4);">
-          <button class="date-nav-btn" id="prev-month">←</button>
+          <button class="date-nav-btn" id="prev-month" aria-label="${t('common.prevMonth')}">${icon('chevronLeft', { size: 22 })}</button>
           <span class="date-nav-label" id="month-label">${formatYearMonth(this.yearMonth)}</span>
-          <button class="date-nav-btn" id="next-month">→</button>
+          <button class="date-nav-btn" id="next-month" aria-label="${t('common.nextMonth')}">${icon('chevronRight', { size: 22 })}</button>
         </div>
         <div id="stats-content">
           <div class="loading-state"><div class="spinner"></div><span>${t('statistics.calculating')}</span></div>
@@ -458,7 +461,7 @@ export class StatisticsPage {
   _lockedHtml() {
     const features = [1, 2, 3, 4].map(i => `
       <div style="display:flex; gap:var(--space-3); align-items:flex-start; text-align:left;">
-        <div style="color:var(--color-primary); font-weight:700;">✓</div>
+        <div style="color:var(--color-primary);">${icon('check', { size: 18, strokeWidth: 2.2 })}</div>
         <div>
           <div style="font-weight:600; font-size:var(--font-size-sm);">${t(`advStats.lockF${i}`)}</div>
           <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t(`advStats.lockF${i}Desc`)}</div>
@@ -473,7 +476,7 @@ export class StatisticsPage {
       <div class="card" style="position:relative; overflow:hidden;">
         <div aria-hidden="true" style="display:flex; align-items:flex-end; gap:8px; height:90px; padding:var(--space-4) var(--space-5) 0; filter:blur(3px);">${preview}</div>
         <div class="card-body" style="text-align:center; display:flex; flex-direction:column; gap:var(--space-3); align-items:center;">
-          <div style="font-size:32px;" aria-hidden="true">🔒</div>
+          <div class="lock-badge">${icon('lock', { size: 24 })}</div>
           <div style="font-size:var(--font-size-base); font-weight:700;">${t('advStats.lockTitle')}</div>
           <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('advStats.lockDesc')}</div>
           <div style="display:flex; flex-direction:column; gap:var(--space-3); width:100%; max-width:360px; margin:var(--space-2) 0;">${features}</div>

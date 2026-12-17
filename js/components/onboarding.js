@@ -14,6 +14,7 @@ import { onboardingSteps } from '../services/onboarding-steps.js';
 import Toast from './toast.js';
 import { escapeHtml } from '../utils/dom.js';
 import { t } from '../utils/i18n.js';
+import { icon } from './icons.js';
 
 const KEY_PREFIX = 'attendance_onboarding_';
 const DONE = 'done';
@@ -76,7 +77,7 @@ export const OnboardingGuide = {
       const state = step.done ? 'done' : (i === progress.current ? 'current' : 'todo');
       return `
         <li class="onb-step onb-${state}">
-          <span class="onb-dot" aria-hidden="true">${step.done ? '✓' : i + 1}</span>
+          <span class="onb-dot" aria-hidden="true">${step.done ? icon('check', { size: 14, strokeWidth: 2.4 }) : i + 1}</span>
           <div class="onb-text">
             <div class="onb-title">${t(`onboarding.step${i + 1}`)}<span class="sr-only"> — ${t(`onboarding.state_${state}`)}</span></div>
             ${state === 'current' ? `<div class="onb-desc">${t(`onboarding.step${i + 1}Desc`)}</div>` : ''}
@@ -118,7 +119,7 @@ export const OnboardingGuide = {
         <span class="onb-banner-step">${t('onboarding.progress', { done: progress.doneCount, total: progress.steps.length })}</span>
         <span class="onb-banner-text">${text}</span>
         ${action}
-        <button type="button" class="btn btn-ghost btn-icon-sm" data-onb-dismiss aria-label="${t('onboarding.dismiss')}" title="${t('onboarding.dismiss')}">✕</button>
+        <button type="button" class="btn btn-ghost btn-icon-sm" data-onb-dismiss aria-label="${t('onboarding.dismiss')}" title="${t('onboarding.dismiss')}">${icon('close', { size: 18 })}</button>
       </div>`;
   },
 

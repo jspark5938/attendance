@@ -11,6 +11,8 @@ import { AuthService } from '../services/auth.js';
 import Toast from '../components/toast.js';
 import { t, getLocale, SUBSCRIPTION_PRICES } from '../utils/i18n.js';
 import store from '../state/store.js';
+import { AdsService } from '../services/ads.js';
+import { icon } from '../components/icons.js';
 
 const APP_ID = 'com.jspark5938.attendance';
 const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${APP_ID}`;
@@ -61,7 +63,7 @@ export class PremiumPage {
   _hero() {
     return `
       <div style="text-align:center; padding:var(--space-8) var(--space-4); background:linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); border-radius:var(--radius-xl); color:var(--color-on-primary); margin-bottom:var(--space-5);">
-        <div style="font-size:48px; margin-bottom:var(--space-3);">★</div>
+        <div style="display:flex; justify-content:center; margin-bottom:var(--space-3);">${icon('crown', { size: 40 })}</div>
         <div style="font-size:var(--font-size-lg); font-weight:700; margin-bottom:var(--space-2);">${t('subscription.heroTitle')}</div>
         <div style="opacity:0.85; font-size:var(--font-size-base);">${t('subscription.heroDesc')}</div>
       </div>
@@ -70,22 +72,22 @@ export class PremiumPage {
 
   _benefits() {
     const items = [
-      { icon: '🚫', title: t('subscription.benefitNoAds'),  desc: t('subscription.benefitNoAdsDesc'),  soon: false },
-      { icon: '📄', title: t('subscription.benefitExport'), desc: t('subscription.benefitExportDesc'), soon: false },
-      { icon: '📊', title: t('subscription.benefitStats'),  desc: t('subscription.benefitStatsDesc'),  soon: false },
-      { icon: '📗', title: t('subscription.benefitRegister'), desc: t('subscription.benefitRegisterDesc'), soon: false },
+      { icon: 'noAds', title: t('subscription.benefitNoAds'),  desc: t('subscription.benefitNoAdsDesc'),  soon: false },
+      { icon: 'file', title: t('subscription.benefitExport'), desc: t('subscription.benefitExportDesc'), soon: false },
+      { icon: 'stats', title: t('subscription.benefitStats'),  desc: t('subscription.benefitStatsDesc'),  soon: false },
+      { icon: 'sheet', title: t('subscription.benefitRegister'), desc: t('subscription.benefitRegisterDesc'), soon: false },
     ];
     return `
       <div class="card" style="margin-bottom:var(--space-5);">
         <div class="card-body" style="display:flex; flex-direction:column; gap:var(--space-4);">
           ${items.map(f => `
             <div style="display:flex; align-items:flex-start; gap:var(--space-3);">
-              <div style="font-size:var(--font-size-lg); flex-shrink:0; width:36px; text-align:center;">${f.icon}</div>
+              <div style="flex-shrink:0; width:36px; display:flex; justify-content:center; color:var(--color-primary);">${icon(f.icon, { size: 24 })}</div>
               <div>
                 <div style="font-weight:600; margin-bottom:2px;">${f.title}</div>
                 <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${f.desc}</div>
               </div>
-              <div style="margin-left:auto; color:${f.soon ? 'var(--color-text-muted)' : 'var(--color-present)'}; font-size:var(--font-size-base);">${f.soon ? '…' : '✓'}</div>
+              <div style="margin-left:auto; color:${f.soon ? 'var(--color-text-muted)' : 'var(--color-present)'}; font-size:var(--font-size-base);">${f.soon ? '…' : icon('check', { size: 18, strokeWidth: 2.2 })}</div>
             </div>
           `).join('')}
         </div>
@@ -149,7 +151,7 @@ export class PremiumPage {
       <div class="page-body" style="max-width:520px; margin:0 auto;">
         <div class="card">
           <div class="card-body" style="display:flex; flex-direction:column; gap:var(--space-3);">
-            <div style="font-size:var(--font-size-lg); font-weight:700;">★ ${t('subscription.activeTitle')}</div>
+            <div style="font-size:var(--font-size-lg); font-weight:700; display:flex; align-items:center; gap:var(--space-2);">${icon('crown', { size: 22 })} ${t('subscription.activeTitle')}</div>
             <div style="display:flex; justify-content:space-between;">
               <span style="color:var(--color-text-muted);">${t('subscription.currentPlan')}</span>
               <span style="font-weight:600;">${t(`subscription.${plan}`)}</span>
@@ -166,6 +168,8 @@ export class PremiumPage {
   }
 
   async mount() {
+    // 구독 화면에서는 하단 배너를 숨긴다 (떠날 때 destroy에서 복구)
+    AdsService.setSuppressed('premium-page', true);
     // 구매·복원·백그라운드 refresh로 상태가 바뀌면 화면 다시 그림
     this._unsub = store.subscribe('premiumInfo', () => { this._rerender(); });
 
@@ -257,13 +261,14 @@ export class PremiumPage {
   async _rerender() {
     const container = document.getElementById('app-content');
     if (!container) return;
-    this.destroy();
+    this.destroy({ keepAdsHidden: true });
     container.innerHTML = await this.render();
     await this.mount();
   }
 
-  destroy() {
+  destroy({ keepAdsHidden = false } = {}) {
     this._unsub?.();
     this._unsub = null;
+    if (!keepAdsHidden) AdsService.setSuppressed('premium-page', false);
   }
 }

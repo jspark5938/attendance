@@ -4,6 +4,8 @@
  * Types: 'success' | 'error' | 'warning' | 'info' (default)
  */
 
+import { icon } from './icons.js';
+
 const Toast = {
   _container: null,
 
@@ -23,7 +25,7 @@ const Toast = {
     const container = this._getContainer();
     if (!container) return;
 
-    const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
+    const icons = { success: icon('check', { size: 18 }), error: icon('close', { size: 18 }), warning: icon('alert', { size: 18 }), info: icon('info', { size: 18 }) };
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;

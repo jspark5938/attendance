@@ -10,7 +10,9 @@ import { PremiumService } from '../services/premium.js';
 import store from '../state/store.js';
 import Toast from '../components/toast.js';
 import { todayStr, shiftMonth, formatYearMonth, getDaysInMonth } from '../utils/date.js';
+import { subTopbar } from '../components/topbar.js';
 import { t } from '../utils/i18n.js';
+import { icon } from '../components/icons.js';
 
 export class ExportPage {
   constructor(params) {
@@ -30,6 +32,7 @@ export class ExportPage {
 
     return `
       <div class="page-body" style="max-width: 520px;">
+        ${subTopbar({ backHref: '#/groups/' + this.groupId, title: t('export.title'), sub: this.group.name })}
         ${this._exportForm()}
       </div>
     `;
@@ -41,17 +44,17 @@ export class ExportPage {
         <div class="card-header"><div class="card-title">${t('export.selectMonth')}</div></div>
         <div class="card-body">
           <div class="date-nav" style="justify-content:center; margin-bottom: var(--space-4);">
-            <button class="date-nav-btn" id="prev-month">←</button>
+            <button class="date-nav-btn" id="prev-month" aria-label="${t('common.prevMonth')}">${icon('chevronLeft', { size: 22 })}</button>
             <span class="date-nav-label" id="month-label">${formatYearMonth(this.yearMonth)}</span>
-            <button class="date-nav-btn" id="next-month" disabled>→</button>
+            <button class="date-nav-btn" id="next-month" aria-label="${t('common.nextMonth')}" disabled>${icon('chevronRight', { size: 22 })}</button>
           </div>
           <div style="display:flex; gap: var(--space-2); flex-wrap:wrap;">
-            <button class="btn btn-primary" id="export-csv-btn">${t('export.csvBtn')}</button>
-            <button class="btn btn-secondary" id="export-pdf-btn">${t('export.pdfBtn')}</button>
+            <button class="btn btn-primary" id="export-csv-btn">${icon('file', { size: 18 })}${t('export.csvBtn')}</button>
+            <button class="btn btn-secondary" id="export-pdf-btn">${icon('file', { size: 18 })}${t('export.pdfBtn')}</button>
           </div>
           ${AdsService.isRewardedAvailable() ? `
           <div style="font-size:var(--font-size-sm); color:var(--color-text-muted); margin-top:var(--space-3);">
-            ▶ ${t('export.adNotice')}
+            ${icon('play', { size: 14 })} ${t('export.adNotice')}
           </div>` : ''}
         </div>
       </div>
@@ -82,8 +85,8 @@ export class ExportPage {
             ${t('export.registerDesc', { month: '<strong id="register-month-label">' + formatYearMonth(this.yearMonth) + '</strong>' })}
           </div>
           <div style="display:flex; gap: var(--space-2); flex-wrap:wrap;">
-            <button class="btn btn-primary" id="register-xlsx-btn">${t('export.registerXlsxBtn')}</button>
-            <button class="btn btn-secondary" id="register-pdf-btn">${t('export.registerPdfBtn')}</button>
+            <button class="btn btn-primary" id="register-xlsx-btn">${icon('sheet', { size: 18 })}${t('export.registerXlsxBtn')}</button>
+            <button class="btn btn-secondary" id="register-pdf-btn">${icon('file', { size: 18 })}${t('export.registerPdfBtn')}</button>
           </div>
         </div>
       </div>`;
@@ -93,7 +96,7 @@ export class ExportPage {
   _registerLockedHtml() {
     const features = [1, 2, 3].map(i => `
       <div style="display:flex; gap:var(--space-3); align-items:flex-start; text-align:left;">
-        <div style="color:var(--color-primary); font-weight:700;">✓</div>
+        <div style="color:var(--color-primary);">${icon('check', { size: 18, strokeWidth: 2.2 })}</div>
         <div>
           <div style="font-weight:600; font-size:var(--font-size-sm);">${t(`export.registerLockF${i}`)}</div>
           <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t(`export.registerLockF${i}Desc`)}</div>
@@ -107,7 +110,7 @@ export class ExportPage {
       <div class="card" style="position:relative; overflow:hidden;">
         <div aria-hidden="true" style="display:flex; flex-direction:column; gap:3px; padding:var(--space-4) var(--space-5) 0; filter:blur(2px);">${preview}</div>
         <div class="card-body" style="text-align:center; display:flex; flex-direction:column; gap:var(--space-3); align-items:center;">
-          <div style="font-size:32px;" aria-hidden="true">🔒</div>
+          <div class="lock-badge">${icon('lock', { size: 24 })}</div>
           <div style="font-size:var(--font-size-base); font-weight:700;">${t('export.registerLockTitle')}</div>
           <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('export.registerLockDesc')}</div>
           <div style="display:flex; flex-direction:column; gap:var(--space-3); width:100%; max-width:360px; margin:var(--space-2) 0;">${features}</div>
