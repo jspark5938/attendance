@@ -13,6 +13,7 @@ import { todayStr, shiftMonth, formatYearMonth, getDaysInMonth } from '../utils/
 import { subTopbar } from '../components/topbar.js';
 import { t } from '../utils/i18n.js';
 import { icon } from '../components/icons.js';
+import { proBadge, lockCard } from '../components/premium-ui.js';
 
 export class ExportPage {
   constructor(params) {
@@ -72,7 +73,7 @@ export class ExportPage {
     return `
       <div style="display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-3);">
         <div style="font-size:var(--font-size-base); font-weight:700;">${t('export.registerSectionTitle')}</div>
-        <span class="badge badge-premium">${t('advStats.badge')}</span>
+        ${proBadge()}
       </div>`;
   }
 
@@ -94,29 +95,17 @@ export class ExportPage {
 
   /** 무료 사용자: 고급 통계와 같은 잠금 카드 → #/premium */
   _registerLockedHtml() {
-    const features = [1, 2, 3].map(i => `
-      <div style="display:flex; gap:var(--space-3); align-items:flex-start; text-align:left;">
-        <div style="color:var(--color-primary);">${icon('check', { size: 18, strokeWidth: 2.2 })}</div>
-        <div>
-          <div style="font-weight:600; font-size:var(--font-size-sm);">${t(`export.registerLockF${i}`)}</div>
-          <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t(`export.registerLockF${i}Desc`)}</div>
-        </div>
-      </div>`).join('');
     // 흐린 미리보기는 장식용 가짜 출석부 칸 (실제 데이터 아님)
     const tones = ['var(--color-present-light)', 'var(--color-present-light)', 'var(--color-absent-light)', 'var(--color-present-light)', 'var(--color-late-light)', 'var(--color-surface-2)'];
     const preview = Array.from({ length: 4 }, (_, r) => `
-      <div style="display:flex; gap:3px;">${Array.from({ length: 14 }, (_, c) => `<div style="flex:1; height:12px; border-radius:2px; background:${tones[(r * 5 + c * 3) % tones.length]};"></div>`).join('')}</div>`).join('');
-    return `
-      <div class="card" style="position:relative; overflow:hidden;">
-        <div aria-hidden="true" style="display:flex; flex-direction:column; gap:3px; padding:var(--space-4) var(--space-5) 0; filter:blur(2px);">${preview}</div>
-        <div class="card-body" style="text-align:center; display:flex; flex-direction:column; gap:var(--space-3); align-items:center;">
-          <div class="lock-badge">${icon('lock', { size: 24 })}</div>
-          <div style="font-size:var(--font-size-base); font-weight:700;">${t('export.registerLockTitle')}</div>
-          <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('export.registerLockDesc')}</div>
-          <div style="display:flex; flex-direction:column; gap:var(--space-3); width:100%; max-width:360px; margin:var(--space-2) 0;">${features}</div>
-          <a href="#/premium" class="btn btn-premium btn-lg" style="width:100%; max-width:360px;">${t('advStats.lockCta')}</a>
-        </div>
-      </div>`;
+      <div class="lock-grid-row">${Array.from({ length: 14 }, (_, col) => `<div style="background:${tones[(r * 5 + col * 3) % tones.length]};"></div>`).join('')}</div>`).join('');
+    return lockCard({
+      preview: `<div class="lock-preview-grid">${preview}</div>`,
+      title: t('export.registerLockTitle'),
+      desc: t('export.registerLockDesc'),
+      features: [1, 2, 3].map(i => ({ title: t(`export.registerLockF${i}`), desc: t(`export.registerLockF${i}Desc`) })),
+      cta: t('advStats.lockCta'),
+    });
   }
 
   _renderRegister() {

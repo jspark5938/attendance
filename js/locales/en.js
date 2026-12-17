@@ -440,6 +440,8 @@ export default {
     upgradeTitle: 'Upgrade to Premium',
   },
   subscription: {
+    choosePlan:        'Choose a plan',
+    autoRenewNote:     'Your subscription renews automatically at the end of each period and is charged to your Google Play account.',
     benefitRegister:     'Monthly register (Excel/PDF)',
     benefitRegisterDesc: 'A tidy register file with per-student totals and rates',
     heroTitle:         'Attendance Premium',
@@ -457,7 +459,7 @@ export default {
     yearlyBadge:       'Save ~28%',
     subscribeBtn:      'Subscribe',
     restoreBtn:        'Restore purchases',
-    cancelAnytime:     'Cancel anytime in the Play Store.',
+    cancelAnytime:     'Cancel anytime in Play Store › Payments & subscriptions; you keep access until the period ends.',
     loginRequired:     'Sign in with Google to subscribe.',
     loginBtn:          'Sign in with Google',
     webOnlyApp:        'Subscribe in the Android app. Sign in with the same Google account and it applies on the web too.',

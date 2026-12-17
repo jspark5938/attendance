@@ -439,6 +439,8 @@ export default {
     upgradeTitle: 'プレミアムにアップグレード',
   },
   subscription: {
+    choosePlan:        'プランを選択',
+    autoRenewNote:     '期間終了時に自動更新され、Google Play アカウントに請求されます。',
     benefitRegister:     '月別出席簿 Excel・PDF',
     benefitRegisterDesc: 'メンバー別の合計・出席率入りの整った出席簿ファイル',
     heroTitle:         '出席簿プレミアム',
@@ -456,7 +458,7 @@ export default {
     yearlyBadge:       '約28%お得',
     subscribeBtn:      '購読する',
     restoreBtn:        '購入を復元',
-    cancelAnytime:     'Playストアでいつでも解約できます。',
+    cancelAnytime:     'Playストア › お支払いと定期購入からいつでも解約でき、期間終了まで利用できます。',
     loginRequired:     'Googleでログインすると購読できます。',
     loginBtn:          'Googleでログイン',
     webOnlyApp:        'Androidアプリで購読できます。同じGoogleアカウントでログインするとWebでも適用されます。',

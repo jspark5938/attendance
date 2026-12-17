@@ -18,6 +18,7 @@ import { subTopbar } from '../components/topbar.js';
 import { t, getMessages } from '../utils/i18n.js';
 import { icon } from '../components/icons.js';
 import { cssVar, withAlpha } from '../utils/theme.js';
+import { proBadge, lockCard } from '../components/premium-ui.js';
 
 export class StatisticsPage {
   constructor(params) {
@@ -258,7 +259,7 @@ export class StatisticsPage {
     return `
       <div style="display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-3);">
         <div style="font-size:var(--font-size-base); font-weight:700;">${t('advStats.title')}</div>
-        <span style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-on-primary); background:var(--color-primary); border-radius:999px; padding:2px 8px;">${t('advStats.badge')}</span>
+        ${proBadge()}
         ${ref ? `<span style="margin-left:auto; font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('advStats.basis', { date: formatDate(ref, { monthDay: true }) })}</span>` : ''}
       </div>
     `;
@@ -459,31 +460,15 @@ export class StatisticsPage {
   }
 
   _lockedHtml() {
-    const features = [1, 2, 3, 4].map(i => `
-      <div style="display:flex; gap:var(--space-3); align-items:flex-start; text-align:left;">
-        <div style="color:var(--color-primary);">${icon('check', { size: 18, strokeWidth: 2.2 })}</div>
-        <div>
-          <div style="font-weight:600; font-size:var(--font-size-sm);">${t(`advStats.lockF${i}`)}</div>
-          <div style="font-size:var(--font-size-xs); color:var(--color-text-muted);">${t(`advStats.lockF${i}Desc`)}</div>
-        </div>
-      </div>
-    `).join('');
     // 흐린 미리보기는 장식용 가짜 막대 (실제 데이터 아님)
-    const preview = [72, 88, 64, 91, 79, 85].map(h => `
-      <div style="flex:1; height:${h}%; background:var(--color-primary); opacity:0.35; border-radius:4px 4px 0 0;"></div>
-    `).join('');
-    return `
-      <div class="card" style="position:relative; overflow:hidden;">
-        <div aria-hidden="true" style="display:flex; align-items:flex-end; gap:8px; height:90px; padding:var(--space-4) var(--space-5) 0; filter:blur(3px);">${preview}</div>
-        <div class="card-body" style="text-align:center; display:flex; flex-direction:column; gap:var(--space-3); align-items:center;">
-          <div class="lock-badge">${icon('lock', { size: 24 })}</div>
-          <div style="font-size:var(--font-size-base); font-weight:700;">${t('advStats.lockTitle')}</div>
-          <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${t('advStats.lockDesc')}</div>
-          <div style="display:flex; flex-direction:column; gap:var(--space-3); width:100%; max-width:360px; margin:var(--space-2) 0;">${features}</div>
-          <a href="#/premium" class="btn btn-premium btn-lg" style="width:100%; max-width:360px;">${t('advStats.lockCta')}</a>
-        </div>
-      </div>
-    `;
+    const preview = [72, 88, 64, 91, 79, 85].map(h => `<div class="lock-bar" style="height:${h}%"></div>`).join('');
+    return lockCard({
+      preview: `<div class="lock-preview-bars">${preview}</div>`,
+      title: t('advStats.lockTitle'),
+      desc: t('advStats.lockDesc'),
+      features: [1, 2, 3, 4].map(i => ({ title: t(`advStats.lockF${i}`), desc: t(`advStats.lockF${i}Desc`) })),
+      cta: t('advStats.lockCta'),
+    });
   }
 
   _destroyAdvCharts() {

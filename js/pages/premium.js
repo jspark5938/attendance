@@ -62,36 +62,34 @@ export class PremiumPage {
 
   _hero() {
     return `
-      <div style="text-align:center; padding:var(--space-8) var(--space-4); background:linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); border-radius:var(--radius-xl); color:var(--color-on-primary); margin-bottom:var(--space-5);">
-        <div style="display:flex; justify-content:center; margin-bottom:var(--space-3);">${icon('crown', { size: 40 })}</div>
-        <div style="font-size:var(--font-size-lg); font-weight:700; margin-bottom:var(--space-2);">${t('subscription.heroTitle')}</div>
-        <div style="opacity:0.85; font-size:var(--font-size-base);">${t('subscription.heroDesc')}</div>
+      <div class="sub-hero">
+        <div class="sub-hero-icon">${icon('crown', { size: 28 })}</div>
+        <div class="sub-hero-title">${t('subscription.heroTitle')} <span class="pro-badge pro-badge--on-ink">PRO</span></div>
+        <div class="sub-hero-desc">${t('subscription.heroDesc')}</div>
       </div>
     `;
   }
 
   _benefits() {
+    // 맨 위는 '광고 없이'
     const items = [
-      { icon: 'noAds', title: t('subscription.benefitNoAds'),  desc: t('subscription.benefitNoAdsDesc'),  soon: false },
-      { icon: 'file', title: t('subscription.benefitExport'), desc: t('subscription.benefitExportDesc'), soon: false },
-      { icon: 'stats', title: t('subscription.benefitStats'),  desc: t('subscription.benefitStatsDesc'),  soon: false },
-      { icon: 'sheet', title: t('subscription.benefitRegister'), desc: t('subscription.benefitRegisterDesc'), soon: false },
+      { icon: 'noAds', title: t('subscription.benefitNoAds'),    desc: t('subscription.benefitNoAdsDesc') },
+      { icon: 'stats', title: t('subscription.benefitStats'),    desc: t('subscription.benefitStatsDesc') },
+      { icon: 'sheet', title: t('subscription.benefitRegister'), desc: t('subscription.benefitRegisterDesc') },
+      { icon: 'file',  title: t('subscription.benefitExport'),   desc: t('subscription.benefitExportDesc') },
     ];
     return `
-      <div class="card" style="margin-bottom:var(--space-5);">
-        <div class="card-body" style="display:flex; flex-direction:column; gap:var(--space-4);">
-          ${items.map(f => `
-            <div style="display:flex; align-items:flex-start; gap:var(--space-3);">
-              <div style="flex-shrink:0; width:36px; display:flex; justify-content:center; color:var(--color-primary);">${icon(f.icon, { size: 24 })}</div>
-              <div>
-                <div style="font-weight:600; margin-bottom:2px;">${f.title}</div>
-                <div style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${f.desc}</div>
-              </div>
-              <div style="margin-left:auto; color:${f.soon ? 'var(--color-text-muted)' : 'var(--color-present)'}; font-size:var(--font-size-base);">${f.soon ? '…' : icon('check', { size: 18, strokeWidth: 2.2 })}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
+      <ul class="card sub-benefits">
+        ${items.map((f, i) => `
+          <li class="sub-benefit${i === 0 ? ' is-top' : ''}">
+            <span class="sub-benefit-icon">${icon(f.icon, { size: 22 })}</span>
+            <span class="sub-benefit-text">
+              <strong>${f.title}</strong>
+              <span>${f.desc}</span>
+            </span>
+            <span class="sub-benefit-check">${icon('check', { size: 18, strokeWidth: 2.4 })}</span>
+          </li>`).join('')}
+      </ul>
     `;
   }
 
@@ -115,29 +113,33 @@ export class PremiumPage {
       `;
     }
     return `
-      <div style="display:flex; flex-direction:column; gap:var(--space-3); margin-bottom:var(--space-4);">
+      <div class="sub-plans" role="radiogroup" aria-label="${t('subscription.choosePlan')}">
         ${this._planCard('yearly')}
         ${this._planCard('monthly')}
       </div>
-      <div style="display:flex; flex-direction:column; gap:var(--space-2);">
+      <div class="sub-actions">
         <button class="btn btn-premium btn-lg btn-full" id="sub-buy-btn">${t('subscription.subscribeBtn')}</button>
-        <button class="btn btn-outline btn-lg btn-full" id="sub-restore-btn">${t('subscription.restoreBtn')}</button>
+        <button class="btn btn-ghost btn-full" id="sub-restore-btn">${icon('restore', { size: 18 })}${t('subscription.restoreBtn')}</button>
       </div>
-      <div style="text-align:center; margin-top:var(--space-4); font-size:var(--font-size-xs); color:var(--color-text-muted);">${t('subscription.cancelAnytime')}</div>
+      <div class="sub-legal">
+        <div>${t('subscription.autoRenewNote')}</div>
+        <div>${t('subscription.cancelAnytime')}</div>
+      </div>
     `;
   }
 
   _planCard(id) {
     const selected = this._selected === id;
     const per = id === 'yearly' ? t('subscription.perYear') : t('subscription.perMonth');
+    // 가격은 RevenueCat 값으로 덮어쓴다 (_loadPrices). 처음엔 기본 표기
     return `
-      <button type="button" class="card sub-plan" data-plan="${id}"
-        style="display:flex; align-items:center; justify-content:space-between; padding:var(--space-4); text-align:left; cursor:pointer; background:var(--color-surface); border:2px solid ${selected ? 'var(--color-primary)' : 'var(--color-border)'}; border-radius:var(--radius-lg); font:inherit; color:inherit;">
-        <span style="display:flex; align-items:center; gap:var(--space-2);">
-          <span style="font-weight:700;">${t(`subscription.${id}`)}</span>
-          ${id === 'yearly' ? `<span style="font-size:var(--font-size-xs); font-weight:700; color:var(--color-on-primary); background:var(--color-primary); border-radius:999px; padding:2px 8px;">${t('subscription.yearlyBadge')}</span>` : ''}
+      <button type="button" class="sub-plan${selected ? ' is-selected' : ''}" data-plan="${id}" role="radio" aria-checked="${selected}">
+        <span class="sub-plan-radio" aria-hidden="true"></span>
+        <span class="sub-plan-name">
+          ${t(`subscription.${id}`)}
+          ${id === 'yearly' ? `<span class="sub-plan-badge">${t('subscription.yearlyBadge')}</span>` : ''}
         </span>
-        <span><span data-price="${id}" style="font-weight:700;">${SUBSCRIPTION_PRICES[id]}</span><span style="font-size:var(--font-size-sm); color:var(--color-text-muted);">${per}</span></span>
+        <span class="sub-plan-price"><strong data-price="${id}">${SUBSCRIPTION_PRICES[id]}</strong><span>${per}</span></span>
       </button>
     `;
   }
@@ -151,7 +153,7 @@ export class PremiumPage {
       <div class="page-body" style="max-width:520px; margin:0 auto;">
         <div class="card">
           <div class="card-body" style="display:flex; flex-direction:column; gap:var(--space-3);">
-            <div style="font-size:var(--font-size-lg); font-weight:700; display:flex; align-items:center; gap:var(--space-2);">${icon('crown', { size: 22 })} ${t('subscription.activeTitle')}</div>
+            <div class="sub-active-title"><span class="sub-hero-icon sub-hero-icon--sm">${icon('crown', { size: 20 })}</span>${t('subscription.activeTitle')} <span class="pro-badge">PRO</span></div>
             <div style="display:flex; justify-content:space-between;">
               <span style="color:var(--color-text-muted);">${t('subscription.currentPlan')}</span>
               <span style="font-weight:600;">${t(`subscription.${plan}`)}</span>
@@ -186,8 +188,9 @@ export class PremiumPage {
       el.addEventListener('click', () => {
         this._selected = el.dataset.plan;
         document.querySelectorAll('.sub-plan').forEach(c => {
-          c.style.borderColor = c.dataset.plan === this._selected
-            ? 'var(--color-primary)' : 'var(--color-border)';
+          const on = c.dataset.plan === this._selected;
+          c.classList.toggle('is-selected', on);
+          c.setAttribute('aria-checked', String(on));
         });
       });
     });
