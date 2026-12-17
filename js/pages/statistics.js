@@ -17,7 +17,7 @@ import { todayStr, shiftMonth, formatYearMonth, getDaysInMonth, formatDate } fro
 import { subTopbar } from '../components/topbar.js';
 import { t, getMessages } from '../utils/i18n.js';
 import { icon } from '../components/icons.js';
-import { cssVar, withAlpha } from '../utils/theme.js';
+import { cssVar, withAlpha, applyChartTheme } from '../utils/theme.js';
 import { proBadge, lockCard } from '../components/premium-ui.js';
 
 export class StatisticsPage {
@@ -169,6 +169,7 @@ export class StatisticsPage {
     const presentData = dailyStats.map(d => d.present + d.late + d.early);
     const absentData  = dailyStats.map(d => d.absent);
 
+    applyChartTheme();
     const chart = new window.Chart(canvas, {
       type: 'bar',
       data: {
@@ -341,6 +342,7 @@ export class StatisticsPage {
     const canvas = document.getElementById('adv-trend-chart');
     if (!canvas) return;
     if (!window.Chart) { canvas.remove(); return; }
+    applyChartTheme();
     const chart = new window.Chart(canvas, {
       type: 'line',
       data: {

@@ -16,3 +16,11 @@ export function withAlpha(color, alpha) {
   const n = parseInt(m[1], 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
+
+/** Chart.js 기본 글자·선 색을 현재 테마(라이트/다크)에 맞춘다. 차트 만들기 직전에 부른다 */
+export function applyChartTheme(Chart = (typeof window !== 'undefined' ? window.Chart : null)) {
+  if (!Chart?.defaults) return;
+  Chart.defaults.color = cssVar('--color-text-muted', '#6B655E');
+  Chart.defaults.borderColor = cssVar('--color-border-light', '#F1ECE6');
+  Chart.defaults.font.family = cssVar('--font-family', Chart.defaults.font.family);
+}

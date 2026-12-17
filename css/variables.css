@@ -93,6 +93,9 @@
   --color-premium: #1C1A17;
   --color-premium-light: #FDF3DF;
   --color-on-premium: #F5C26B;
+  /* 먹색 바탕 위 글자 (라이트·다크 공통) */
+  --color-on-ink: #FFFFFF;
+  --color-on-ink-muted: rgba(255, 255, 255, 0.72);
 
   /* Layout */
   --sidebar-width: 240px;
@@ -156,4 +159,68 @@
   --z-modal-backdrop: 200;
   --z-modal: 210;
   --z-toast: 300;
+}
+
+/* =========================================
+   다크 모드 — 시스템 설정(prefers-color-scheme)을 따른다
+   바탕 #141210 · 카드 #1E1B18 · 선 #36302A · 글자 #F3EFEA/#A9A198 · 주요색 #FF8A4C
+   ========================================= */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-primary: #FF8A4C;
+    --color-primary-hover: #FFA06E;
+    --color-primary-light: rgba(255, 138, 76, 0.14);
+    --color-primary-muted: rgba(255, 138, 76, 0.34);
+    --color-on-primary: #1C1A17;
+    --color-primary-ring: rgba(255, 138, 76, 0.24);
+    --color-primary-shadow: rgba(0, 0, 0, 0.4);
+    --color-primary-tint: rgba(255, 138, 76, 0.08);
+
+    /* 어두운 바탕에서 읽히도록 상태색은 밝게, 연한 바탕은 투명하게 */
+    --color-present: #4CC38A;
+    --color-present-light: rgba(76, 195, 138, 0.15);
+    --color-absent: #F07A6E;
+    --color-absent-light: rgba(240, 122, 110, 0.15);
+    --color-late: #E6A84A;
+    --color-late-light: rgba(230, 168, 74, 0.15);
+    --color-early: #A88BFA;
+    --color-early-light: rgba(168, 139, 250, 0.16);
+    --color-makeup: #6FA3F5;
+    --color-makeup-light: rgba(111, 163, 245, 0.16);
+
+    --color-saturday: #6FA3F5;
+    --color-sunday: #F07A6E;
+
+    --color-bg: #141210;
+    --color-surface: #1E1B18;
+    --color-surface-2: #282420;
+    --color-text: #F3EFEA;
+    --color-text-muted: #A9A198;
+    --color-text-faint: #6F675F;
+    --color-border: #36302A;
+    --color-border-light: #2A2622;
+    --color-overlay: rgba(0, 0, 0, 0.6);
+    --color-scrim: rgba(20, 18, 16, 0.86);
+
+    /* 주요색·상태색 같은 밝은 바탕 위 글자는 어둡게 */
+    --color-on-strong: #1C1A17;
+    --color-on-strong-muted: rgba(28, 26, 23, 0.72);
+    --color-on-strong-soft: rgba(28, 26, 23, 0.16);
+
+    --color-warning: #E6A84A;
+    --color-warning-light: rgba(230, 168, 74, 0.15);
+    --color-info: #6FA3F5;
+    --color-info-light: rgba(111, 163, 245, 0.16);
+
+    /* 프리미엄: 먹색은 카드보다 한 단계 밝게, 금색 유지 */
+    --color-premium-ink: #332C25;
+    --color-premium: #332C25;
+    --color-premium-light: rgba(245, 194, 107, 0.12);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
 }

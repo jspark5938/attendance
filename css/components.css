@@ -1256,7 +1256,7 @@ body.has-att-fab #toast-container { bottom: calc(var(--chrome-bottom) + 76px); }
    ========================================= */
 
 .flatpickr-calendar {
-  color-scheme: light;
+  color-scheme: light dark;
   background: var(--color-surface);
   color: var(--color-text);
 }
@@ -1530,11 +1530,11 @@ body.has-att-fab #toast-container { bottom: calc(var(--chrome-bottom) + 76px); }
 .lock-card-check { flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--radius-chip); display: inline-flex; align-items: center; justify-content: center; background: var(--color-premium-light); color: var(--color-premium-ink); }
 .lock-card-cta { width: 100%; max-width: 360px; }
 
-.sub-hero { text-align: center; padding: var(--space-8) var(--space-5) var(--space-6); background: var(--color-premium-ink); color: var(--color-on-strong); border-radius: var(--radius-card); margin-bottom: var(--space-4); }
+.sub-hero { text-align: center; padding: var(--space-8) var(--space-5) var(--space-6); background: var(--color-premium-ink); color: var(--color-on-ink); border-radius: var(--radius-card); margin-bottom: var(--space-4); }
 .sub-hero-icon { width: 56px; height: 56px; margin: 0 auto var(--space-3); border-radius: var(--radius-chip); display: flex; align-items: center; justify-content: center; background: rgba(245, 194, 107, 0.16); color: var(--color-premium-gold); }
 .sub-hero-icon--sm { width: 36px; height: 36px; margin: 0; }
 .sub-hero-title { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
-.sub-hero-desc { margin-top: var(--space-2); font-size: var(--font-size-sm); color: var(--color-on-strong-muted); }
+.sub-hero-desc { margin-top: var(--space-2); font-size: var(--font-size-sm); color: var(--color-on-ink-muted); }
 
 .sub-benefits { list-style: none; margin: 0 0 var(--space-4); padding: var(--space-2) 0; }
 .sub-benefit { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
@@ -1582,3 +1582,13 @@ table th { white-space: nowrap; }
 
 .cal-sched { font-size: var(--font-size-xs); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .cal-unrec { min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-chip); background: var(--color-late-light); color: var(--color-late); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); line-height: 18px; }
+
+/* 다크 모드 보정: 먹색이 바탕과 비슷해지는 곳은 금색 테두리로 구분 */
+@media (prefers-color-scheme: dark) {
+  .btn-premium, .sub-hero { box-shadow: inset 0 0 0 1px rgba(245, 194, 107, 0.28); }
+  .sub-plan.is-selected,
+  .sub-plan.is-selected .sub-plan-radio { border-color: var(--color-premium-gold); }
+  .sub-plan.is-selected .sub-plan-radio::after { background: var(--color-premium-gold); }
+  .lock-card-check { color: var(--color-premium-gold); }
+  .home-summary { box-shadow: none; }
+}
