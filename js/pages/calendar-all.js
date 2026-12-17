@@ -16,6 +16,7 @@ import { t, getMessages, getLocale } from '../utils/i18n.js';
 import { icon } from '../components/icons.js';
 import Modal from '../components/modal.js';
 import Toast from '../components/toast.js';
+import { statusChip } from '../components/status-chip.js';
 
 // Korean day abbreviations — used for DB data matching, must NOT be translated
 const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
@@ -298,16 +299,16 @@ export class CalendarAllPage {
       if (record) {
         const label = t('status.' + record.status);
         const extra = record.absentType ? this._absentTypeLabel(record.absentType, record.makeupDate) : '';
-        badge = `<span class="badge badge-${record.status}" style="margin-left:auto; flex-shrink:0;">${label}${extra}</span>`;
+        badge = statusChip(record.status, { label, extra, className: 'push-right' });
       } else if (!isFutureDate) {
-        badge = `<span class="badge badge-none" style="margin-left:auto; flex-shrink:0;">${t('status.none')}</span>`;
+        badge = statusChip(null, { className: 'push-right' });
       }
 
       return `
         <div class="list-item" style="flex-wrap:wrap; gap:4px;">
           <div class="student-number">${student.number}</div>
           <div class="student-name">${escapeHtml(student.name)}</div>
-          ${isMakeup ? `<span style="font-size:var(--font-size-xs); font-weight:600; color:var(--color-primary); background:var(--color-primary-light); border:1px solid var(--color-primary); border-radius:var(--radius-full); padding:0 6px; flex-shrink:0;">${t('calendar.makeupBadge')}</span>` : ''}
+          ${isMakeup ? statusChip('makeup') : ''}
           ${badge}
           ${showAbsenceBtn ? `
             <button class="btn btn-sm absence-action-btn"

@@ -16,6 +16,7 @@ import Toast from '../components/toast.js';
 import { t, getMessages, getLocale } from '../utils/i18n.js';
 import { icon } from '../components/icons.js';
 import { subTopbar } from '../components/topbar.js';
+import { statusChip } from '../components/status-chip.js';
 
 // Korean day abbreviations — used for DB data matching, must NOT be translated
 const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
@@ -245,16 +246,16 @@ export class CalendarPage {
       if (record) {
         const label = t('status.' + record.status);
         const extra = record.absentType ? this._absentTypeLabel(record.absentType, record.makeupDate) : '';
-        badge = `<span class="badge badge-${record.status}" style="flex-shrink:0;">${label}${extra}</span>`;
+        badge = statusChip(record.status, { label, extra });
       } else if (!isFuture) {
-        badge = `<span class="badge badge-none" style="flex-shrink:0;">${t('status.none')}</span>`;
+        badge = statusChip(null);
       }
 
       return `
         <div class="list-item" id="srow-${student.id}" style="flex-wrap:wrap; gap:4px;">
           <div class="student-number">${student.number}</div>
           <div class="student-name">${escapeHtml(student.name)}</div>
-          ${isMakeup ? `<span style="font-size:var(--font-size-xs); font-weight:600; color:var(--color-primary); background:var(--color-primary-light); border:1px solid var(--color-primary); border-radius:var(--radius-full); padding:0 6px; flex-shrink:0;">${t('calendar.makeupBadge')}</span>` : ''}
+          ${isMakeup ? statusChip('makeup') : ''}
           <span style="flex:1;"></span>
           ${badge}
           ${canEdit ? `
@@ -356,9 +357,8 @@ export class CalendarPage {
             const isActive = currentStatus === s.value;
             return `
               <button class="btn edit-status-btn" data-status="${s.value}"
-                style="text-align:left; display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--radius-md); border:1.5px solid ${isActive ? s.color : 'var(--color-border)'}; background:${isActive ? s.color + '18' : 'transparent'}; font-family:var(--font-family); cursor:pointer;">
-                <span style="width:10px;height:10px;border-radius:50%;background:${s.color};flex-shrink:0;"></span>
-                <span style="font-weight:600; font-size:var(--font-size-sm); color:var(--color-text);">${t('status.' + s.value)}</span>
+                style="text-align:left; display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--radius-md); border:1.5px solid ${isActive ? s.color : 'var(--color-border)'}; background:${isActive ? 'var(--color-surface-2)' : 'transparent'}; font-family:var(--font-family); cursor:pointer;">
+                ${statusChip(s.value, { size: 'md' })}
                 ${isActive ? '<span style="margin-left:auto;font-size:var(--font-size-xs);font-weight:600;color:var(--color-text-muted);">현재</span>' : ''}
               </button>`;
           }).join('')}

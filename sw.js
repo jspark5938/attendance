@@ -52,6 +52,7 @@ const SHELL_ASSETS = [
   '/js/components/onboarding.js',
   '/js/components/icons.js',
   '/js/components/topbar.js',
+  '/js/components/status-chip.js',
   '/js/pages/dashboard.js',
   '/js/pages/groups.js',
   '/js/pages/group-detail.js',

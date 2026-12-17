@@ -19,6 +19,7 @@ import { uniformTime, buildClassTime, formatClassTime } from '../services/class-
 import { OnboardingGuide } from '../components/onboarding.js';
 import { icon } from '../components/icons.js';
 import { subTopbar } from '../components/topbar.js';
+import { statusChip } from '../components/status-chip.js';
 
 // DB에 저장되는 한글 요일 순서 (변경 금지 — DB 매칭용)
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -195,8 +196,8 @@ export class GroupDetailPage {
           <span class="student-number">${escapeHtml(String(s.number ?? ''))}</span>
           <button type="button" class="smc-name view-student-btn" data-id="${s.id}">${escapeHtml(s.name)}</button>
           ${att
-            ? `<span class="badge badge-${att.status}">${t('status.' + att.status)}</span>`
-            : `<span class="badge badge-none">${t('status.none')}</span>`}
+            ? statusChip(att.status)
+            : statusChip(null)}
         </div>
         <div class="smc-meta">
           <span class="smc-schedule${schedule ? '' : ' smc-muted'}">${escapeHtml(schedule || t('groupDetail.noSchedule'))}</span>
@@ -241,8 +242,8 @@ export class GroupDetailPage {
         <td style="${tdStyle()}" class="col-contract">${this._contractCellHtml(s)}</td>
         <td style="${tdStyle()}">
           ${att
-            ? `<span class="badge badge-${att.status}">${t('status.' + att.status)}</span>`
-            : `<span class="badge badge-none">${t('status.none')}</span>`}
+            ? statusChip(att.status)
+            : statusChip(null)}
         </td>
         <td style="${tdStyle()}">
           <div style="display:flex; gap:4px; justify-content:center;">
@@ -334,7 +335,7 @@ export class GroupDetailPage {
         return `
           <div style="display:flex; align-items:center; gap:10px; padding:6px 0; border-top:1px solid var(--color-border-light);">
             <span style="min-width:72px; font-size:var(--font-size-sm); color:var(--color-text-muted);">${mmdd} (${dow})</span>
-            <span class="badge badge-${r.status}">${t('status.' + r.status)}</span>
+            ${statusChip(r.status)}
             ${r.note ? `<span style="font-size:var(--font-size-xs); color:var(--color-text-muted); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(r.note)}</span>` : ''}
           </div>`;
       }).join('');

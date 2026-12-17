@@ -431,6 +431,28 @@ body.has-att-fab #toast-container { bottom: calc(var(--chrome-bottom) + 76px); }
   white-space: nowrap;
 }
 
+/* 출결 상태 칩 (js/components/status-chip.js) — 색 + 아이콘 + 글자 */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--radius-chip);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.status-chip--md { padding: 5px 12px 5px 10px; font-size: var(--font-size-sm); }
+.status-chip--present { background: var(--color-present-light); color: var(--color-present); }
+.status-chip--absent  { background: var(--color-absent-light);  color: var(--color-absent); }
+.status-chip--late    { background: var(--color-late-light);    color: var(--color-late); }
+.status-chip--early   { background: var(--color-early-light);   color: var(--color-early); }
+.status-chip--makeup  { background: var(--color-makeup-light);  color: var(--color-makeup); }
+.status-chip--none    { background: var(--color-surface-2);     color: var(--color-text-muted); }
+.status-chip.push-right { margin-left: auto; }
+
 .badge-present { background: var(--color-present-light); color: var(--color-present); }
 .badge-absent  { background: var(--color-absent-light);  color: var(--color-absent);  }
 .badge-late    { background: var(--color-late-light);    color: var(--color-late);    }
