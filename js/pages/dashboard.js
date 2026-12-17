@@ -33,16 +33,20 @@ export class DashboardPage {
       const present   = records.filter(r => r.status === 'present' || r.status === 'late' || r.status === 'early').length;
       const absent    = records.filter(r => r.status === 'absent').length;
       const none      = students.length - records.length;
-      const scheduled = students.filter(s => !s.attendanceDays?.length || s.attendanceDays.includes(todayDay)).length;
+      const schedList = students.filter(s => !s.attendanceDays?.length || s.attendanceDays.includes(todayDay));
+      const scheduled = schedList.length;
+      // 오늘 체크 대상 = 예정 학생. 그중 기록이 있는 수
+      const checked   = schedList.filter(s => attMap[s.id]).length;
       const rate      = students.length > 0 ? Math.round(present / students.length * 100) : 0;
       studentCounts[g.id] = students.length;
-      return { group: g, students: students.length, present, absent, none, scheduled, rate };
+      return { group: g, students: students.length, present, absent, none, scheduled, checked, rate, time: this._classTime(schedList, todayDay, g) };
     }));
 
     const totalStudents  = groupStats.reduce((s, g) => s + g.students, 0);
     const totalPresent   = groupStats.reduce((s, g) => s + g.present, 0);
     const totalAbsent    = groupStats.reduce((s, g) => s + g.absent, 0);
     const totalScheduled = groupStats.reduce((s, g) => s + g.scheduled, 0);
+    const totalChecked   = groupStats.reduce((s, g) => s + g.checked, 0);
 
     // Load expiring contracts
     const expiringList = await this._loadExpiringContracts(groups);
@@ -64,49 +68,13 @@ export class DashboardPage {
         </div>
         ${onboarding ? `<div id="onboarding-slot" style="margin-bottom: var(--space-5);">${OnboardingGuide.cardHtml(onboarding)}</div>` : ''}
 
-        <!-- Overall stats -->
-        <div class="stat-cards-grid" style="margin-bottom: var(--space-5);">
-          <div class="stat-card">
-            <div class="stat-card-label">${t('dashboard.totalGroups')}</div>
-            <div class="stat-card-value">${groups.length}</div>
-            <div class="stat-card-bar"><div class="stat-card-bar-fill" style="width:100%;"></div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-label">${t('dashboard.totalStudents')}</div>
-            <div class="stat-card-value">${totalStudents}</div>
-            <div class="stat-card-bar"><div class="stat-card-bar-fill" style="width:100%;"></div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-label">${t('dashboard.todayPresent')}</div>
-            <div class="stat-card-value" style="color:var(--color-present);">
-              ${totalPresent}<span style="font-size:0.55em;font-weight:500;color:var(--color-text-muted);"> / ${totalScheduled}</span>
-            </div>
-            <div class="stat-card-bar"><div class="stat-card-bar-fill" style="width:${totalScheduled > 0 ? Math.round(totalPresent/totalScheduled*100) : 0}%;background:var(--color-present);"></div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card-label">${t('dashboard.todayAbsent')}</div>
-            <div class="stat-card-value" style="color:var(--color-absent)">${totalAbsent}</div>
-            <div class="stat-card-bar"><div class="stat-card-bar-fill" style="width:${totalStudents > 0 ? Math.round(totalAbsent/totalStudents*100) : 0}%;background:var(--color-absent);"></div></div>
-          </div>
-        </div>
-
-        ${expiringList.length > 0 ? this._expiringCard(expiringList) : ''}
+        ${groups.length > 0 ? this._summaryCard({ totalPresent, totalAbsent, totalScheduled, totalChecked, classCount: groupStats.filter(g => g.scheduled > 0).length }) : ''}
 
         ${groups.length === 0 && !onboarding ? this._emptyGroups() : ''}
 
-        <!-- Group cards with today's status -->
-        ${groups.length > 0 ? `
-          <div class="card" style="margin-bottom: var(--space-5);">
-            <div class="card-header">
-              <div class="card-title">${t('dashboard.todayStatus')}</div>
-              <a href="#/groups" class="btn btn-ghost btn-sm" style="font-size:var(--font-size-xs);">${t('dashboard.manageAll')}</a>
-            </div>
-            <div>
-              ${groupStats.map(gs => this._groupRow(gs)).join('')}
-            </div>
-          </div>
-        ` : ''}
+        ${groups.length > 0 ? this._todayClasses(groupStats) : ''}
 
+        ${expiringList.length > 0 ? this._expiringCard(expiringList) : ''}
       </div>
     `;
   }
@@ -170,41 +138,103 @@ export class DashboardPage {
     return expiring;
   }
 
+  /** 오늘 수업 시각: 예정 학생들 중 가장 이른 시간, 없으면 반 기본 시간 */
+  _classTime(schedList, todayDay, group) {
+    const times = schedList
+      .map(st => typeof st.classTime === 'string' ? st.classTime : st.classTime?.[todayDay])
+      .filter(Boolean)
+      .sort();
+    return times[0] || group.defaultTime || '';
+  }
+
+  /** 주황 요약 카드 */
+  _summaryCard({ totalPresent, totalAbsent, totalScheduled, totalChecked, classCount }) {
+    const pct = totalScheduled ? Math.round(totalChecked / totalScheduled * 100) : 0;
+    const left = Math.max(0, totalScheduled - totalChecked);
+    return `
+      <section class="home-summary" aria-label="${t('dashboard.todayPresent')}">
+        <div class="home-summary-top">
+          <div>
+            <div class="home-summary-label">${t('dashboard.todayPresent')}</div>
+            <div class="home-summary-value"><strong>${totalPresent}</strong> / ${t('dashboard.studentCount', { n: totalScheduled })}</div>
+          </div>
+          <div class="home-summary-pct">${t('dashboard.checkedPct', { n: pct })}</div>
+        </div>
+        <div class="home-summary-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
+        <div class="home-summary-stats">
+          <div><strong>${classCount}</strong><span>${t('dashboard.classesToday')}</span></div>
+          <div><strong>${totalAbsent}</strong><span>${t('dashboard.absent')}</span></div>
+          <div><strong>${left}</strong><span>${t('dashboard.notEntered')}</span></div>
+        </div>
+      </section>`;
+  }
+
+  /** 오늘 수업 목록 (수업 있는 반 먼저, 시간순) */
+  _todayClasses(groupStats) {
+    const withClass = groupStats.filter(g => g.scheduled > 0)
+      .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+    const without = groupStats.filter(g => g.scheduled === 0);
+    return `
+      <section class="home-section">
+        <div class="home-section-head">
+          <h2 class="home-section-title">${t('dashboard.todayClasses')}</h2>
+          <a href="#/groups" class="btn btn-ghost btn-sm">${t('dashboard.manageAll')}</a>
+        </div>
+        ${withClass.length ? `<div class="home-class-list">${withClass.map(gs => this._classRow(gs)).join('')}</div>`
+          : `<div class="card home-empty-line">${t('dashboard.noClassToday')}</div>`}
+        ${without.length ? `<div class="home-noclass">${t('dashboard.noClassGroups')}: ${without.map(g => escapeHtml(g.group.name)).join(', ')}</div>` : ''}
+      </section>`;
+  }
+
+  _classRow(gs) {
+    const { group, scheduled, checked, absent, time } = gs;
+    const pct = scheduled ? Math.round(checked / scheduled * 100) : 0;
+    const done = scheduled > 0 && checked >= scheduled;
+    return `
+      <div class="card home-class">
+        <span class="home-class-color" style="background:${escapeHtml(group.color)}"></span>
+        <a class="home-class-main" href="#/groups/${group.id}">
+          <div class="home-class-name">${escapeHtml(group.name)}</div>
+          <div class="home-class-meta">
+            ${time ? `<span class="home-class-time">${icon('clock', { size: 14 })}${escapeHtml(time)}</span>` : ''}
+            <span>${t('dashboard.checkedOf', { done: checked, total: scheduled })}</span>
+            ${absent ? `<span class="home-class-absent">${t('dashboard.absent')} ${absent}</span>` : ''}
+          </div>
+          <div class="home-class-bar"><span style="width:${pct}%"></span></div>
+        </a>
+        ${done
+          ? `<a href="#/groups/${group.id}/attend" class="btn btn-secondary btn-sm home-class-btn">${icon('check', { size: 16 })}${t('dashboard.done')}</a>`
+          : `<a href="#/groups/${group.id}/attend" class="btn btn-primary btn-sm home-class-btn">${t('dashboard.attendCheck')}</a>`}
+      </div>`;
+  }
+
+  /** 곧 끝나는 수강 */
   _expiringCard(list) {
-    const rows = list.map(({ student, group, contract, type, daysLeft, remaining }) => {
-      const typeBadge = type === 'period'
-        ? `<span style="font-size:var(--font-size-xs); font-weight:600; padding:2px 6px; border-radius:4px; background:var(--color-primary-light); color:var(--color-primary);">${t('dashboard.periodBadge')}</span>`
-        : `<span style="font-size:var(--font-size-xs); font-weight:600; padding:2px 6px; border-radius:4px; background:var(--color-late-light); color:var(--color-late);">${t('dashboard.countBadge')}</span>`;
-      const statusColor = type === 'period'
-        ? (daysLeft <= 3 ? 'var(--color-absent)' : 'var(--color-late)')
-        : (remaining <= 0 ? 'var(--color-absent)' : 'var(--color-late)');
+    const rows = list.map(({ student, group, type, daysLeft, remaining }) => {
+      const urgent = type === 'period' ? daysLeft <= 3 : remaining <= 1;
       const statusText = type === 'period'
         ? (daysLeft === 0 ? t('dashboard.endsToday') : t('dashboard.daysLeft', { n: daysLeft }))
         : (remaining <= 0 ? t('dashboard.exhausted') : t('dashboard.remaining', { n: remaining }));
-
       return `
-        <div class="list-item">
-          <span style="width:8px;height:8px;border-radius:50%;background:${escapeHtml(group.color)};flex-shrink:0;"></span>
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:600; font-size:var(--font-size-sm);">${escapeHtml(student.name)}</div>
-            <div style="font-size:var(--font-size-xs); color:var(--color-text-muted); margin-top:1px;">${escapeHtml(group.name)}</div>
+        <a class="home-expire-row" href="#/groups/${group.id}">
+          <span class="home-class-color" style="background:${escapeHtml(group.color)}"></span>
+          <div class="home-expire-main">
+            <div class="home-expire-name">${escapeHtml(student.name)}</div>
+            <div class="home-expire-sub">${escapeHtml(group.name)} · ${type === 'period' ? t('dashboard.periodBadge') : t('dashboard.countBadge')}</div>
           </div>
-          ${typeBadge}
-          <div style="font-size:var(--font-size-sm); font-weight:700; color:${statusColor}; flex-shrink:0;">${statusText}</div>
-          <a href="#/groups/${group.id}" class="btn btn-ghost btn-sm" style="flex-shrink:0; font-size:var(--font-size-xs);">${t('dashboard.manage')}</a>
-        </div>`;
+          <span class="home-expire-pill${urgent ? ' is-urgent' : ''}">${statusText}</span>
+          ${icon('chevronRight', { size: 18, className: 'home-expire-chevron' })}
+        </a>`;
     }).join('');
 
     return `
-      <div class="card" style="margin-bottom: var(--space-5); border: 1.5px solid var(--color-late);">
-        <div class="card-header">
-          <div class="card-title" style="color:var(--color-late);">${t('dashboard.contractExpiry')}
-            <span style="font-size:var(--font-size-xs); font-weight:600; background:var(--color-late); color:var(--color-on-primary); border-radius:10px; padding:1px 8px; margin-left:6px;">${list.length}</span>
-          </div>
-          <a href="#/settings" class="btn btn-ghost btn-sm" style="font-size:var(--font-size-xs);">${t('dashboard.criteriaSettings')}</a>
+      <section class="home-section">
+        <div class="home-section-head">
+          <h2 class="home-section-title">${t('dashboard.endingSoon')} <span class="home-count">${list.length}</span></h2>
+          <a href="#/settings" class="btn btn-ghost btn-sm">${t('dashboard.criteriaSettings')}</a>
         </div>
-        <div>${rows}</div>
-      </div>`;
+        <div class="card home-expire-list">${rows}</div>
+      </section>`;
   }
 
   _emptyGroups() {
@@ -218,43 +248,12 @@ export class DashboardPage {
     `;
   }
 
-  _groupRow(gs) {
-    const { group, students, present, absent, none, rate } = gs;
-    return `
-      <div class="list-item">
-        <span style="width:10px;height:10px;border-radius:50%;background:${escapeHtml(group.color)};flex-shrink:0;"></span>
-        <div style="flex:1; min-width:0;">
-          <div style="font-weight: 600; margin-bottom: 4px;">${escapeHtml(group.name)}</div>
-          <div class="att-summary">
-            <span class="att-summary-item">
-              <span class="att-summary-dot" style="background:var(--color-present)"></span>
-              ${t('dashboard.present')} ${present}
-            </span>
-            <span class="att-summary-item">
-              <span class="att-summary-dot" style="background:var(--color-absent)"></span>
-              ${t('dashboard.absent')} ${absent}
-            </span>
-            ${none > 0 ? `<span class="att-summary-item">
-              <span class="att-summary-dot" style="background:var(--color-text-muted)"></span>
-              ${t('dashboard.notEntered')} ${none}
-            </span>` : ''}
-          </div>
-        </div>
-        <div style="text-align:right; flex-shrink:0;">
-          <div style="font-size: var(--font-size-base); font-weight: 700; color: var(--color-present);">${rate}%</div>
-          <div style="font-size: var(--font-size-xs); color: var(--color-text-muted);">${t('dashboard.studentCount', { n: students })}</div>
-        </div>
-        <a href="#/groups/${group.id}/attend" class="btn btn-primary btn-sm" style="flex-shrink:0;">${t('dashboard.attendCheck')}</a>
-      </div>
-    `;
-  }
-
   async mount() {
     const slot = document.getElementById('onboarding-slot');
     if (slot) {
       OnboardingGuide.bind(slot, () => {
         // 반이 하나도 없을 때 닫으면 원래 빈 화면 안내로 대신한다
-        slot.outerHTML = document.querySelector('.group-card, .list-item') ? '' : this._emptyGroups();
+        slot.outerHTML = document.querySelector('.home-class, .home-summary') ? '' : this._emptyGroups();
       });
     }
   }
