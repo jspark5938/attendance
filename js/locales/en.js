@@ -346,6 +346,7 @@ export default {
     absentTypeNoDeduct:  ' (No deduct)',
     unrecordedBadge:     'Not Set',
     scheduledCount:      '{{n}} scheduled',
+    scheduledShort:      '{{n}} due',
     legendLabel:         'Count: ',
     rateLabel:           '% = Rate',
   },

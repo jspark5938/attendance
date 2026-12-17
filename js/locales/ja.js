@@ -345,6 +345,7 @@ export default {
     absentTypeNoDeduct:  ' (回数無視)',
     unrecordedBadge:     '未入力',
     scheduledCount:      '{{n}}名予定',
+    scheduledShort:      '{{n}}名',
     legendLabel:         '数字: ',
     rateLabel:           '% = 出席率',
   },

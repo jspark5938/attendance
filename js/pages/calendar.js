@@ -111,9 +111,9 @@ export class CalendarPage {
     const today = todayStr();
 
     let html = `
-      <div style="display:grid; grid-template-columns: repeat(7,1fr); gap:2px; text-align:center;">
+      <div style="display:grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap:2px; text-align:center;">
         ${dayNames.map((d, i) => `
-          <div style="padding: 6px 2px; font-size: var(--font-size-xs); font-weight: 700; color: ${i === 0 ? 'var(--color-absent)' : i === 6 ? 'var(--color-primary)' : 'var(--color-text-muted)'};\">${d}</div>
+          <div style="padding: 6px 2px; font-size: var(--font-size-xs); font-weight: 700; color: ${i === 0 ? 'var(--color-sunday)' : i === 6 ? 'var(--color-saturday)' : 'var(--color-text-muted)'};\">${d}</div>
         `).join('')}
     `;
 
@@ -146,8 +146,8 @@ export class CalendarPage {
 
       const textColor = isToday ? 'var(--color-on-strong)'
         : isClosed ? 'var(--color-text-muted)'
-        : (isSunday || isHoliday) ? 'var(--color-absent)'
-        : isSaturday ? 'var(--color-primary)'
+        : (isSunday || isHoliday) ? 'var(--color-sunday)'
+        : isSaturday ? 'var(--color-saturday)'
         : 'var(--color-text)';
 
       html += `
@@ -175,9 +175,8 @@ export class CalendarPage {
               ${absentCount > 0 ? `<div class="cal-dot" style="background:${isToday ? 'var(--color-on-strong-muted)' : 'var(--color-absent)'}"></div>` : ''}
             </div>
           ` : scheduledCount > 0 ? `
-            <div style="font-size:var(--font-size-xs); line-height:1.3; color:${isToday ? 'var(--color-on-strong-muted)' : hasUnrecordedPast ? 'var(--color-late)' : 'var(--color-text-muted)'}; white-space:nowrap;">
-              ${t('calendar.scheduledCount', {n: scheduledCount})}${hasUnrecordedPast ? `·${t('status.none')}${unrecordedScheduled}` : ''}
-            </div>
+            <div class="cal-sched" style="color:${isToday ? 'var(--color-on-strong-muted)' : 'var(--color-text-muted)'};" title="${t('calendar.scheduledCount', {n: scheduledCount})}">${t('calendar.scheduledShort', {n: scheduledCount})}</div>
+            ${hasUnrecordedPast ? `<div class="cal-unrec" title="${t('status.none')} ${unrecordedScheduled}" aria-label="${t('status.none')} ${unrecordedScheduled}">${unrecordedScheduled}</div>` : ''}
           ` : ''}
         </div>
       `;

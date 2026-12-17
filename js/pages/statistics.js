@@ -87,29 +87,21 @@ export class StatisticsPage {
     const monthlyRate = await StatsService.getMonthlyRate(this.groupId, y, m);
 
     container.innerHTML = `
-      <!-- Summary -->
-      <div class="stat-cards-grid" style="margin-bottom: var(--space-5);">
-        <div class="stat-card">
-          <div class="stat-card-label">${t('statistics.monthlyRate')}</div>
-          <div class="stat-card-value" style="color:var(--color-present)">
-            ${monthlyRate !== null ? monthlyRate + '%' : '—'}
-          </div>
+      <!-- Summary: 3칸 -->
+      <div class="card stats-summary">
+        <div class="stats-summary-cell">
+          <span class="stats-summary-label">${t('statistics.monthlyRate')}</span>
+          <strong style="color:var(--color-present)">${monthlyRate !== null ? monthlyRate + '%' : '—'}</strong>
         </div>
-        <div class="stat-card">
-          <div class="stat-card-label">${t('statistics.studentCount')}</div>
-          <div class="stat-card-value">${studentStats.length}</div>
+        <div class="stats-summary-cell">
+          <span class="stats-summary-label">${t('statistics.classDays')}</span>
+          <strong>${studentStats[0]?.total ?? 0}</strong>
         </div>
-        <div class="stat-card">
-          <div class="stat-card-label">${t('statistics.classDays')}</div>
-          <div class="stat-card-value">${studentStats[0]?.total ?? 0}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-card-label">${t('statistics.avgAbsent')}</div>
-          <div class="stat-card-value" style="color:var(--color-absent)">
-            ${studentStats.length > 0
+        <div class="stats-summary-cell">
+          <span class="stats-summary-label">${t('statistics.avgAbsent')}</span>
+          <strong style="color:var(--color-absent)">${studentStats.length > 0
               ? (studentStats.reduce((s, g) => s + g.absent, 0) / studentStats.length).toFixed(1)
-              : '—'}
-          </div>
+              : '—'}</strong>
         </div>
       </div>
 
@@ -125,32 +117,32 @@ export class StatisticsPage {
           <div class="card-title">${t('statistics.studentTable')}</div>
         </div>
         <div style="overflow-x: auto;">
-          <table style="width:100%; border-collapse:collapse; font-size: var(--font-size-sm);">
+          <table class="stats-table">
             <thead>
               <tr style="background: var(--color-surface-2);">
-                <th style="padding: 10px 12px; text-align:left; font-weight:600; white-space:nowrap;">${t('statistics.colNumber')}</th>
-                <th style="padding: 10px 12px; text-align:left; font-weight:600;">${t('statistics.colName')}</th>
-                <th style="padding: 10px 12px; text-align:center; font-weight:600; color:var(--color-present);">${t('statistics.colPresent')}</th>
-                <th style="padding: 10px 12px; text-align:center; font-weight:600; color:var(--color-absent);">${t('statistics.colAbsent')}</th>
-                <th style="padding: 10px 12px; text-align:center; font-weight:600; color:var(--color-late);">${t('statistics.colLate')}</th>
-                <th style="padding: 10px 12px; text-align:center; font-weight:600; color:var(--color-early);">${t('statistics.colEarly')}</th>
-                <th style="padding: 10px 12px; text-align:center; font-weight:600;">${t('statistics.colRate')}</th>
+                <th>${t('statistics.colNumber')}</th>
+                <th>${t('statistics.colName')}</th>
+                <th class="num" style="color:var(--color-present);">${t('statistics.colPresent')}</th>
+                <th class="num" style="color:var(--color-absent);">${t('statistics.colAbsent')}</th>
+                <th class="num" style="color:var(--color-late);">${t('statistics.colLate')}</th>
+                <th class="num" style="color:var(--color-early);">${t('statistics.colEarly')}</th>
+                <th class="num">${t('statistics.colRate')}</th>
               </tr>
             </thead>
             <tbody>
               ${studentStats.length === 0
                 ? `<tr><td colspan="7" style="padding:32px; text-align:center; color:var(--color-text-muted);">${t('statistics.noData')}</td></tr>`
                 : studentStats.map(s => `
-                    <tr style="border-top: 1px solid var(--color-border-light);">
-                      <td style="padding: 10px 12px; color:var(--color-text-muted);">${s.student.number}</td>
-                      <td style="padding: 10px 12px; font-weight: 500;">${escapeHtml(s.student.name)}</td>
-                      <td style="padding: 10px 12px; text-align:center; color:var(--color-present);">${s.present}</td>
-                      <td style="padding: 10px 12px; text-align:center; color:var(--color-absent);">${s.absent}</td>
-                      <td style="padding: 10px 12px; text-align:center; color:var(--color-late);">${s.late}</td>
-                      <td style="padding: 10px 12px; text-align:center; color:var(--color-early);">${s.early}</td>
-                      <td style="padding: 10px 12px; text-align:center;">
+                    <tr>
+                      <td style="color:var(--color-text-muted);">${s.student.number}</td>
+                      <td class="name">${escapeHtml(s.student.name)}</td>
+                      <td class="num" style="color:var(--color-present);">${s.present}</td>
+                      <td class="num" style="color:var(--color-absent);">${s.absent}</td>
+                      <td class="num" style="color:var(--color-late);">${s.late}</td>
+                      <td class="num" style="color:var(--color-early);">${s.early}</td>
+                      <td class="num">
                         <div style="display:flex; align-items:center; gap:6px; justify-content:center;">
-                          <div style="width:50px; background:var(--color-surface-2); border-radius:4px; height:6px; overflow:hidden;">
+                          <div class="stats-rate-bar">
                             <div style="width:${s.rate}%; height:100%; background:var(--color-present); border-radius:4px;"></div>
                           </div>
                           <span style="font-weight:600; min-width:36px;">${s.rate}%</span>

@@ -175,10 +175,10 @@ export class CalendarAllPage {
     const holidays = await HolidayService.getHolidaysForMonth(year, month);
 
     let html = `
-      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center;">
+      <div style="display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; text-align:center;">
         ${dayNames.map((d, i) => `
           <div style="padding:6px 2px; font-size:var(--font-size-xs); font-weight:700;
-            color:${i === 0 ? 'var(--color-absent)' : i === 6 ? 'var(--color-primary)' : 'var(--color-text-muted)'};">
+            color:${i === 0 ? 'var(--color-sunday)' : i === 6 ? 'var(--color-saturday)' : 'var(--color-text-muted)'};">
             ${d}
           </div>
         `).join('')}
@@ -201,8 +201,8 @@ export class CalendarAllPage {
 
       const textColor = isToday ? 'var(--color-on-strong)'
         : allClosed ? 'var(--color-text-muted)'
-        : (dow === 0 || isHoliday) ? 'var(--color-absent)'
-        : dow === 6 ? 'var(--color-primary)'
+        : (dow === 0 || isHoliday) ? 'var(--color-sunday)'
+        : dow === 6 ? 'var(--color-saturday)'
         : 'var(--color-text)';
 
       html += `
@@ -232,7 +232,7 @@ export class CalendarAllPage {
               ${sum.late    > 0 ? `<span style="font-size:var(--font-size-xs); background:${isToday ? 'var(--color-on-strong-soft)' : 'var(--color-late-light)'};    color:${isToday ? 'var(--color-on-strong)' : 'var(--color-late)'};    border-radius:3px; padding:0 3px;">${sum.late}</span>` : ''}
             </div>
           ` : sum.scheduled > 0 ? `
-            <div style="font-size:var(--font-size-xs); line-height:1.3; color:${isToday ? 'var(--color-on-strong-muted)' : 'var(--color-text-muted)'}; white-space:nowrap;">${t('calendar.scheduledCount', {n: sum.scheduled})}</div>
+            <div class="cal-sched" style="color:${isToday ? 'var(--color-on-strong-muted)' : 'var(--color-text-muted)'};" title="${t('calendar.scheduledCount', {n: sum.scheduled})}">${t('calendar.scheduledShort', {n: sum.scheduled})}</div>
           ` : ''}
         </div>
       `;

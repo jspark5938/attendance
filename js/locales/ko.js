@@ -345,6 +345,7 @@ export default {
     absentTypeNoDeduct:  ' (횟수무시)',
     unrecordedBadge:     '미입력',
     scheduledCount:      '{{n}}명 예정',
+    scheduledShort:      '{{n}}명',
     legendLabel:         '숫자: ',
     rateLabel:           '% = 출석률',
   },
