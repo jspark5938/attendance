@@ -201,6 +201,17 @@ export const AdsService = {
   },
 
   /**
+   * 시스템 내비게이션 바(제스처 영역) 높이, CSS px(= dp) 단위.
+   * AndroidBridge.getNavBarHeight()는 실제 화면 픽셀을 주므로 화면 밀도로 나눈다.
+   * (이 값은 CSS 여백과 AdMob margin(dp, 플러그인이 다시 밀도를 곱함) 양쪽에 쓰인다)
+   */
+  async _navBarHeight() {
+    const px = window.AndroidBridge?.getNavBarHeight?.();
+    if (typeof px === 'number' && px > 0) return Math.round(px / (window.devicePixelRatio || 1));
+    return this._getSafeAreaBottom();
+  },
+
+  /**
    * CSS env()가 레이아웃에 반영된 후 safe-area-inset-bottom 높이를 반환.
    * rAF 두 번으로 렌더링 완료를 보장해 동기 측정 시 0이 나오는 문제 방지.
    */
@@ -248,7 +259,7 @@ export const AdsService = {
   /** 배너가 뜨기 전 예상 높이로 자리 확보 (적응형 배너: 폭/6.4, 50~90) */
   async _reserveBannerSpace() {
     if (store.get('isPremium') || this._bannerSpace > 0) return;
-    const safeBottom = window.AndroidBridge?.getNavBarHeight?.() ?? (await this._getSafeAreaBottom());
+    const safeBottom = await this._navBarHeight();
     const est = Math.min(90, Math.max(50, Math.round((window.innerWidth || 360) / 6.4)));
     if (store.get('isPremium') || this._bannerSpace > 0) return;
     this._setOffset(est + safeBottom);
@@ -347,9 +358,7 @@ export const AdsService = {
     }
 
     // CSS env() 반영 이후 안전 영역 높이 측정
-    const safeBottom =
-      window.AndroidBridge?.getNavBarHeight?.() ??
-      (await this._getSafeAreaBottom());
+    const safeBottom = await this._navBarHeight();
 
     // 이전 리스너 정리 (재시도 시 중복 등록 방지)
     this._bannerListeners?.forEach(h => Promise.resolve(h).then(x => x?.remove?.()));
